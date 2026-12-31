@@ -1,0 +1,95 @@
+{
+  "corpus_size": 570,
+  "eval_queries": 100,
+  "modes": {
+    "bm25": {
+      "queries": 100,
+      "recall_at_1": 85.0,
+      "recall_at_3": 87.0,
+      "recall_at_5": 89.0,
+      "mrr_at_5": 0.8628,
+      "avg_latency_ms": 2.8,
+      "by_bucket_r5": {
+        "semantic": 92.3,
+        "prompt_excerpt": 100.0,
+        "topic_and_id": 76.9
+      }
+    },
+    "vector": {
+      "queries": 100,
+      "recall_at_1": 75.0,
+      "recall_at_3": 82.0,
+      "recall_at_5": 83.0,
+      "mrr_at_5": 0.7858,
+      "avg_latency_ms": 13.844,
+      "by_bucket_r5": {
+        "semantic": 84.6,
+        "prompt_excerpt": 100.0,
+        "topic_and_id": 66.7
+      }
+    },
+    "hybrid_rrf": {
+      "queries": 100,
+      "recall_at_1": 79.0,
+      "recall_at_3": 85.0,
+      "recall_at_5": 86.0,
+      "mrr_at_5": 0.8208,
+      "avg_latency_ms": 17.618,
+      "by_bucket_r5": {
+        "semantic": 96.2,
+        "prompt_excerpt": 100.0,
+        "topic_and_id": 66.7
+      }
+    },
+    "hybrid_rerank": {
+      "queries": 100,
+      "recall_at_1": 95.0,
+      "recall_at_3": 100.0,
+      "recall_at_5": 100.0,
+      "mrr_at_5": 0.9733,
+      "avg_latency_ms": 19.404,
+      "by_bucket_r5": {
+        "semantic": 100.0,
+        "prompt_excerpt": 100.0,
+        "topic_and_id": 100.0
+      }
+    }
+  },
+  "tools": {
+    "total": 6,
+    "passed": 6,
+    "accuracy": 100.0,
+    "details": [
+      {
+        "query": "2025 年第 26 题 LRU 缺页怎么算",
+        "expected_tool": "simulate_page_replacement",
+        "ok": true
+      },
+      {
+        "query": "2019 年第 29 题 LRU 页面置换几次",
+        "expected_tool": "simulate_page_replacement",
+        "ok": true
+      },
+      {
+        "query": "2018 年第 26 题银行家算法有没有安全序列",
+        "expected_tool": "banker_safety",
+        "ok": true
+      },
+      {
+        "query": "2020 年第 27 题银行家安全序列是什么",
+        "expected_tool": "banker_safety",
+        "ok": true
+      },
+      {
+        "query": "2019 年第 44 题 SSTF 磁盘调度次序",
+        "expected_tool": "disk_schedule",
+        "ok": true
+      },
+      {
+        "query": "Belady 异常 FIFO 3个页框和4个页框缺页多少次",
+        "expected_tool": "simulate_page_replacement",
+        "ok": true
+      }
+    ]
+  }
+}

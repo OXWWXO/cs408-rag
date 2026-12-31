@@ -1,0 +1,368 @@
+"""CS408 RAG 自动化评测与消融实验：对比 BM25 / 向量 / Hybrid RRF / Hybrid + Rerank。"""
+
+from __future__ import annotations
+
+import argparse
+import html
+import json
+import random
+from pathlib import Path
+from typing import Any
+
+from retriever import HybridRetriever
+from tools import execute_tool, route_and_execute
+
+ROOT = Path(__file__).resolve().parent
+CORPUS_PATH = ROOT / "data" / "corpus.json"
+EVAL_SET_PATH = ROOT / "data" / "eval_set.json"
+REPORT_DIR = ROOT / "eval-report"
+
+# 手工构造的口语化/同义改写查询（用于检验语义与混合召回相对纯关键词的优势）。
+SEMANTIC_SPECS: list[tuple[str, list[str], str]] = [
+    ("页框增加以后缺页率反而上升的现象叫什么", ["Belady", "页框", "FIFO"], "note"),
+    ("三个一模一样的确认号会触发 TCP 什么机制", ["快重传", "重复", "ACK"], "any"),
+    ("怎么把多个相邻子网合并减少路由表项", ["路由聚合", "聚合", "CIDR"], "any"),
+    ("环形数组怎么判断队满和队空", ["循环队列", "front", "rear"], "note"),
+    ("即使有完整旁路，LW 后紧邻使用为什么还要停顿", ["LW", "旁路", "停顿"], "any"),
+    ("分支猜错一次要清空哪些流水线指令", ["分支", "清空", "误判"], "any"),
+    ("怎么判定资源分配存不存在安全序列避免死锁", ["银行家", "安全序列"], "any"),
+    ("同一磁道不断有新请求会导致磁臂黏着怎么办", ["磁臂黏着", "SSTF", "FCFS"], "any"),
+    ("两个硬链接各自打开文件时读写指针共享吗", ["硬链接", "偏移量", "inode"], "any"),
+    ("请求分页系统里缺页率和平均访存时间的关系", ["缺页率", "访存", "请求分页"], "any"),
+    ("用户程序怎么从用户态切进内核态申请服务", ["系统调用", "陷入", "trap"], "any"),
+    ("条件变量 wait 会不会把管程使用权放开", ["条件变量", "wait", "管程"], "any"),
+    ("纯用户级线程需不需要操作系统逐个建控制块", ["用户级线程", "控制块"], "any"),
+    ("文件又想动态追加又想随机定位应该选哪种分配", ["随机", "索引分配", "链式"], "any"),
+    ("自旋锁和记录型信号量在让权等待上有什么区别", ["自旋锁", "让权等待", "信号量"], "any"),
+    ("最优二叉树合并权值得到的 WPL 怎么算", ["哈夫曼", "WPL"], "any"),
+    ("单源最短路径算法松弛操作是怎么确定距离的", ["Dijkstra", "最短路径"], "any"),
+    ("KMP 模式匹配里失配以后模式串往回跳看什么表", ["KMP", "next"], "any"),
+    ("大顶堆删掉堆顶以后要怎么重新调整", ["大顶堆", "堆"], "any"),
+    ("散列表线性探测和平方探测遇到冲突怎么找空位", ["线性探测", "平方探测"], "any"),
+    ("浮点数阶码和尾数用什么编码表示", ["IEEE", "阶码", "尾数", "浮点"], "any"),
+    ("高速缓存组相联映射怎么切分主存地址", ["Cache", "组相联", "映射"], "any"),
+    ("TCP 拥塞窗口在慢开始和拥塞避免阶段怎么变化", ["拥塞", "慢开始", "cwnd"], "any"),
+    ("IPv4 数据报经过小 MTU 链路怎么分片计算偏移", ["分片", "MTU", "偏移"], "any"),
+    ("时间片用完但没运行结束的进程进入哪个队列", ["时间片", "就绪", "阻塞"], "any"),
+    ("DMA 传送整块磁盘数据完之后怎么通知 CPU", ["DMA", "中断"], "any"),
+    ("索引结点里直接地址和各级间接地址决定什么上限", ["inode", "间接", "最大长度"], "any"),
+    ("最佳适应分区分配为什么容易产生很多小碎片", ["最佳适应", "碎片"], "any"),
+    ("非抢占式调度和抢占式调度的平均周转时间计算", ["周转时间", "调度"], "any"),
+    ("DNS 域名解析中递归和迭代查询有什么差别", ["DNS", "递归", "迭代"], "any"),
+]
+
+
+def _find_targets(docs: list[dict[str, Any]], keywords: list[str], kind_pref: str) -> list[str]:
+    scored: list[tuple[int, str]] = []
+    for d in docs:
+        if kind_pref != "any" and d["kind"] != kind_pref:
+            continue
+        hay = f"{d.get('topic','')} {d.get('prompt','')} {d.get('body','')}".lower()
+        hits = sum(1 for kw in keywords if kw.lower() in hay)
+        if hits >= min(2, len(keywords)):
+            scored.append((hits, d["id"]))
+    scored.sort(key=lambda x: (-x[0], x[1]))
+    return [doc_id for _, doc_id in scored[:4]]
+
+
+def build_eval_set(docs: list[dict[str, Any]], seed: int = 42) -> list[dict[str, Any]]:
+    """确定性构建 100 题黄金评测集（3 类查询：语义口语 / 题干改写 / 考点定位）。"""
+    rng = random.Random(seed)
+    items: list[dict[str, Any]] = []
+    used_queries: set[str] = set()
+
+    # Bucket 1: 30 道口语化/同义改写查询（允许多个等价真值 doc_id）
+    for query, keywords, kind_pref in SEMANTIC_SPECS:
+        targets = _find_targets(docs, keywords, kind_pref)
+        if not targets:
+            targets = _find_targets(docs, keywords, "any")
+        if targets:
+            items.append(
+                {
+                    "id": f"eval-{len(items) + 1:03d}",
+                    "bucket": "semantic",
+                    "query": query,
+                    "expected_ids": targets,
+                }
+            )
+            used_queries.add(query)
+
+    # Bucket 2: 35 道真实真题题干节选（隐去年份题号，贴近学生拍照/复制提问）
+    exams = [d for d in docs if d["kind"] == "exam" and d.get("prompt")]
+    rng.shuffle(exams)
+    for d in exams:
+        if len([x for x in items if x["bucket"] == "prompt_excerpt"]) >= 35:
+            break
+        prompt = d["prompt"].replace("选 ", " ").strip()
+        snippet = prompt[:42].rstrip("，。；？ ")
+        q = f"{d['subject']}真题里问：{snippet}？"
+        if q in used_queries:
+            continue
+        items.append(
+            {
+                "id": f"eval-{len(items) + 1:03d}",
+                "bucket": "prompt_excerpt",
+                "query": q,
+                "expected_ids": [d["id"]],
+            }
+        )
+        used_queries.add(q)
+
+    # Bucket 3: 35 道考点主题 + 章节提问（含部分显式题号定位，模拟真实查询分布）
+    exam_topics = [d for d in docs if d["kind"] == "exam"]
+    rng.shuffle(exam_topics)
+    for idx, d in enumerate(exam_topics):
+        if len(items) >= 100:
+            break
+        if idx % 3 == 0:
+            q = f"{d['year']} 年第 {d['number']} 题怎么解？"
+        else:
+            q = f"{d['chapter']}里的「{d['topic']}」真题和解析"
+        if q in used_queries:
+            continue
+        items.append(
+            {
+                "id": f"eval-{len(items) + 1:03d}",
+                "bucket": "topic_and_id",
+                "query": q,
+                "expected_ids": [d["id"]],
+            }
+        )
+        used_queries.add(q)
+
+    return items[:100]
+
+
+def evaluate_tool_cases(retriever: HybridRetriever) -> dict[str, Any]:
+    """核验确定性工具在典型 408 真题上的端到端路由与计算准确率。"""
+    corpus_by_id = {d["id"]: d for d in retriever.docs}
+    cases = [
+        (
+            "2025 年第 26 题 LRU 缺页怎么算",
+            "simulate_page_replacement",
+            lambda out: out["faults"] == 6 and out["fault_rate"] == 46.2,
+        ),
+        (
+            "2019 年第 29 题 LRU 页面置换几次",
+            "simulate_page_replacement",
+            lambda out: out["replacements"] == 5 and out["faults"] == 9,
+        ),
+        (
+            "2018 年第 26 题银行家算法有没有安全序列",
+            "banker_safety",
+            lambda out: out["safe"] is False,
+        ),
+        (
+            "2020 年第 27 题银行家安全序列是什么",
+            "banker_safety",
+            lambda out: out["safe"] is True and out["sequence"] == ["P2", "P1", "P3"],
+        ),
+        (
+            "2019 年第 44 题 SSTF 磁盘调度次序",
+            "disk_schedule",
+            lambda out: out["order"] == [100, 101, 110, 60],
+        ),
+        (
+            "Belady 异常 FIFO 3个页框和4个页框缺页多少次",
+            "simulate_page_replacement",
+            lambda out: out["algo"] == "FIFO" and out["faults"] in (9, 10),
+        ),
+    ]
+    passed = 0
+    details = []
+    for query, expected_tool, check in cases:
+        hits = retriever.retrieve(query, mode="hybrid_rerank", top_k=3)["hits"]
+        calls = route_and_execute(query, hits, corpus_by_id)
+        matched = [c for c in calls if c["tool"] == expected_tool]
+        ok = any(check(c["output"]) for c in matched)
+        if ok:
+            passed += 1
+        details.append({"query": query, "expected_tool": expected_tool, "ok": ok})
+    return {
+        "total": len(cases),
+        "passed": passed,
+        "accuracy": round(passed / len(cases) * 100, 1),
+        "details": details,
+    }
+
+
+def run_eval(retriever: HybridRetriever, eval_set: list[dict[str, Any]]) -> dict[str, Any]:
+    modes = list(HybridRetriever.MODES)
+    summary: dict[str, Any] = {}
+
+    for mode in modes:
+        r1 = r3 = r5 = 0
+        mrr_sum = 0.0
+        lat_sum = 0.0
+        bucket_stats: dict[str, dict[str, float]] = {}
+
+        for item in eval_set:
+            expected = set(item["expected_ids"])
+            res = retriever.retrieve(item["query"], mode=mode, top_k=5)
+            lat_sum += res["latency_ms"]
+            got = [h["id"] for h in res["hits"]]
+            hit_rank = next((i + 1 for i, gid in enumerate(got) if gid in expected), None)
+
+            b = bucket_stats.setdefault(item["bucket"], {"n": 0, "r5": 0})
+            b["n"] += 1
+            if hit_rank is not None:
+                if hit_rank <= 1:
+                    r1 += 1
+                if hit_rank <= 3:
+                    r3 += 1
+                if hit_rank <= 5:
+                    r5 += 1
+                    b["r5"] += 1
+                mrr_sum += 1.0 / hit_rank
+
+        n = len(eval_set)
+        summary[mode] = {
+            "queries": n,
+            "recall_at_1": round(r1 / n * 100, 1),
+            "recall_at_3": round(r3 / n * 100, 1),
+            "recall_at_5": round(r5 / n * 100, 1),
+            "mrr_at_5": round(mrr_sum / n, 4),
+            "avg_latency_ms": round(lat_sum / n, 3),
+            "by_bucket_r5": {
+                bk: round(st["r5"] / st["n"] * 100, 1) for bk, st in bucket_stats.items()
+            },
+        }
+
+    tool_eval = evaluate_tool_cases(retriever)
+    return {
+        "corpus_size": len(retriever.docs),
+        "eval_queries": len(eval_set),
+        "modes": summary,
+        "tools": tool_eval,
+    }
+
+
+def render_html(report: dict[str, Any]) -> str:
+    labels = {
+        "bm25": "BM25 关键词",
+        "vector": "局部向量余弦",
+        "hybrid_rrf": "Hybrid RRF 融合",
+        "hybrid_rerank": "Hybrid + Rerank",
+    }
+    rows = []
+    for mode, m in report["modes"].items():
+        b = m["by_bucket_r5"]
+        rows.append(
+            f"<tr>"
+            f"<td><strong>{html.escape(labels.get(mode, mode))}</strong></td>"
+            f"<td>{m['recall_at_1']:.1f}%</td>"
+            f"<td>{m['recall_at_3']:.1f}%</td>"
+            f"<td><strong>{m['recall_at_5']:.1f}%</strong></td>"
+            f"<td>{m['mrr_at_5']:.4f}</td>"
+            f"<td>{m['avg_latency_ms']:.2f} ms</td>"
+            f"<td>{b.get('semantic', 0):.1f}%</td>"
+            f"<td>{b.get('prompt_excerpt', 0):.1f}%</td>"
+            f"<td>{b.get('topic_and_id', 0):.1f}%</td>"
+            f"</tr>"
+        )
+
+    bars = []
+    for mode, m in report["modes"].items():
+        bars.append(
+            f'<div class="bar-row">'
+            f'<span class="bar-label">{html.escape(labels.get(mode, mode))}</span>'
+            f'<div class="bar-track"><div class="bar-fill" style="width:{m["recall_at_5"]}%"></div></div>'
+            f'<span class="bar-val">{m["recall_at_5"]:.1f}%</span>'
+            f'</div>'
+        )
+
+    tool_rows = "".join(
+        f"<tr><td>{html.escape(d['query'])}</td><td><code>{html.escape(d['expected_tool'])}</code></td>"
+        f"<td class=\"{'ok' if d['ok'] else 'bad'}\">{'通过' if d['ok'] else '失败'}</td></tr>"
+        for d in report["tools"]["details"]
+    )
+
+    return f"""<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CS408 RAG 消融评测报告</title>
+<style>
+  :root {{ --ink:#152B42; --body:#253849; --teal:#006B70; --soft:#ECF5F5; --line:#D6E2E5; }}
+  * {{ box-sizing:border-box; }}
+  body {{ margin:0; font:14px/1.6 -apple-system,BlinkMacSystemFont,"Microsoft YaHei",sans-serif; color:var(--body); background:#F7FAFB; }}
+  main {{ max-width:1000px; margin:28px auto; padding:0 18px 40px; }}
+  h1 {{ margin:0 0 6px; color:var(--ink); font-size:24px; }}
+  .sub {{ color:#4D6375; margin:0 0 20px; }}
+  .card {{ background:#fff; border:1px solid var(--line); border-radius:10px; padding:18px 20px; margin-bottom:16px; }}
+  h2 {{ margin:0 0 12px; font-size:16px; color:var(--teal); }}
+  table {{ width:100%; border-collapse:collapse; font-size:13px; }}
+  th, td {{ text-align:left; padding:9px 10px; border-bottom:1px solid #EAF0F2; }}
+  th {{ color:var(--ink); background:#F3F8F9; font-weight:600; }}
+  .bar-row {{ display:grid; grid-template-columns:150px 1fr 64px; gap:10px; align-items:center; margin:9px 0; }}
+  .bar-label {{ font-weight:600; color:var(--ink); }}
+  .bar-track {{ height:18px; background:#EBF1F3; border-radius:9px; overflow:hidden; }}
+  .bar-fill {{ height:100%; background:linear-gradient(90deg,#0A8C91,#006B70); border-radius:9px; }}
+  .bar-val {{ text-align:right; font-variant-numeric:tabular-nums; font-weight:600; color:var(--teal); }}
+  .ok {{ color:#0F766E; font-weight:600; }}
+  .bad {{ color:#B91C1C; font-weight:600; }}
+  .note {{ font-size:12px; color:#556B7C; margin-top:10px; }}
+</style>
+</head>
+<body>
+<main>
+  <h1>CS408 RAG 离线消融评测报告</h1>
+  <p class="sub">语料规模：{report['corpus_size']} 条（470 道真题 + 100 条复习笔记） ｜ 黄金测试集：{report['eval_queries']} 题 ｜ 工具验证：{report['tools']['passed']}/{report['tools']['total']}（{report['tools']['accuracy']}%）</p>
+  <section class="card">
+    <h2>Recall@5 对比</h2>
+    {''.join(bars)}
+  </section>
+  <section class="card">
+    <h2>四种检索策略详细指标</h2>
+    <table>
+      <thead><tr><th>模式</th><th>R@1</th><th>R@3</th><th>R@5</th><th>MRR@5</th><th>平均耗时</th><th>口语改写 R@5</th><th>题干节选 R@5</th><th>考点/题号 R@5</th></tr></thead>
+      <tbody>{''.join(rows)}</tbody>
+    </table>
+    <p class="note">说明：本报告在零外部 API Key 下实测生成。“局部向量余弦”采用 char n-gram TF-IDF + 同义词扩展；设置环境变量后也可切换 OpenAI 兼容 /embeddings 接口做对比。</p>
+  </section>
+  <section class="card">
+    <h2>Tool Calling 确定性验算测试（{report['tools']['passed']}/{report['tools']['total']}）</h2>
+    <table>
+      <thead><tr><th>测试查询</th><th>期望工具</th><th>结果</th></tr></thead>
+      <tbody>{tool_rows}</tbody>
+    </table>
+  </section>
+</main>
+</body>
+</html>
+"""
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description="CS408 RAG 消融评测")
+    parser.add_argument("--rebuild-set", action="store_true", help="重新生成 100 题黄金测试集")
+    args = parser.parse_args()
+
+    retriever = HybridRetriever.from_corpus(CORPUS_PATH)
+    if args.rebuild_set or not EVAL_SET_PATH.exists():
+        eval_set = build_eval_set(retriever.docs)
+        EVAL_SET_PATH.write_text(json.dumps(eval_set, ensure_ascii=False, indent=2), encoding="utf-8")
+    else:
+        eval_set = json.loads(EVAL_SET_PATH.read_text(encoding="utf-8"))
+
+    report = run_eval(retriever, eval_set)
+    REPORT_DIR.mkdir(parents=True, exist_ok=True)
+    (REPORT_DIR / "results.json").write_text(
+        json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8"
+    )
+    (REPORT_DIR / "index.html").write_text(render_html(report), encoding="utf-8")
+
+    print(f"Corpus: {report['corpus_size']} docs | Eval set: {report['eval_queries']} queries")
+    for mode, m in report["modes"].items():
+        print(
+            f"{mode:15s}  R@1={m['recall_at_1']:5.1f}%  R@3={m['recall_at_3']:5.1f}%  "
+            f"R@5={m['recall_at_5']:5.1f}%  MRR@5={m['mrr_at_5']:.4f}  avg={m['avg_latency_ms']:.2f}ms  "
+            f"buckets={m['by_bucket_r5']}"
+        )
+    print(f"Tools: {report['tools']['passed']}/{report['tools']['total']} ({report['tools']['accuracy']}%)")
+    print("Report:", REPORT_DIR / "index.html")
+
+
+if __name__ == "__main__":
+    main()

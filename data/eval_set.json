@@ -1,0 +1,838 @@
+[
+  {
+    "id": "eval-001",
+    "bucket": "semantic",
+    "query": "页框增加以后缺页率反而上升的现象叫什么",
+    "expected_ids": [
+      "note:16-4"
+    ]
+  },
+  {
+    "id": "eval-002",
+    "bucket": "semantic",
+    "query": "三个一模一样的确认号会触发 TCP 什么机制",
+    "expected_ids": [
+      "exam:2019-38",
+      "note:23-2",
+      "note:23-3"
+    ]
+  },
+  {
+    "id": "eval-003",
+    "bucket": "semantic",
+    "query": "怎么把多个相邻子网合并减少路由表项",
+    "expected_ids": [
+      "exam:2026-37"
+    ]
+  },
+  {
+    "id": "eval-004",
+    "bucket": "semantic",
+    "query": "环形数组怎么判断队满和队空",
+    "expected_ids": [
+      "note:3-2"
+    ]
+  },
+  {
+    "id": "eval-005",
+    "bucket": "semantic",
+    "query": "即使有完整旁路，LW 后紧邻使用为什么还要停顿",
+    "expected_ids": [
+      "exam:2023-19",
+      "exam:2024-19"
+    ]
+  },
+  {
+    "id": "eval-006",
+    "bucket": "semantic",
+    "query": "怎么判定资源分配存不存在安全序列避免死锁",
+    "expected_ids": [
+      "exam:2019-30"
+    ]
+  },
+  {
+    "id": "eval-007",
+    "bucket": "semantic",
+    "query": "同一磁道不断有新请求会导致磁臂黏着怎么办",
+    "expected_ids": [
+      "exam:2018-30"
+    ]
+  },
+  {
+    "id": "eval-008",
+    "bucket": "semantic",
+    "query": "两个硬链接各自打开文件时读写指针共享吗",
+    "expected_ids": [
+      "exam:2017-31",
+      "exam:2022-45",
+      "exam:2023-31",
+      "exam:2026-46"
+    ]
+  },
+  {
+    "id": "eval-009",
+    "bucket": "semantic",
+    "query": "请求分页系统里缺页率和平均访存时间的关系",
+    "expected_ids": [
+      "exam:2020-28"
+    ]
+  },
+  {
+    "id": "eval-010",
+    "bucket": "semantic",
+    "query": "用户程序怎么从用户态切进内核态申请服务",
+    "expected_ids": [
+      "exam:2017-24",
+      "exam:2021-23",
+      "exam:2022-31",
+      "exam:2026-21"
+    ]
+  },
+  {
+    "id": "eval-011",
+    "bucket": "semantic",
+    "query": "条件变量 wait 会不会把管程使用权放开",
+    "expected_ids": [
+      "exam:2018-28"
+    ]
+  },
+  {
+    "id": "eval-012",
+    "bucket": "semantic",
+    "query": "纯用户级线程需不需要操作系统逐个建控制块",
+    "expected_ids": [
+      "exam:2019-23"
+    ]
+  },
+  {
+    "id": "eval-013",
+    "bucket": "semantic",
+    "query": "文件又想动态追加又想随机定位应该选哪种分配",
+    "expected_ids": [
+      "exam:2020-24",
+      "note:17-2"
+    ]
+  },
+  {
+    "id": "eval-014",
+    "bucket": "semantic",
+    "query": "自旋锁和记录型信号量在让权等待上有什么区别",
+    "expected_ids": [
+      "exam:2018-32"
+    ]
+  },
+  {
+    "id": "eval-015",
+    "bucket": "semantic",
+    "query": "最优二叉树合并权值得到的 WPL 怎么算",
+    "expected_ids": [
+      "exam:2021-5",
+      "exam:2023-4",
+      "note:4-5"
+    ]
+  },
+  {
+    "id": "eval-016",
+    "bucket": "semantic",
+    "query": "KMP 模式匹配里失配以后模式串往回跳看什么表",
+    "expected_ids": [
+      "exam:2024-6",
+      "note:6-6"
+    ]
+  },
+  {
+    "id": "eval-017",
+    "bucket": "semantic",
+    "query": "浮点数阶码和尾数用什么编码表示",
+    "expected_ids": [
+      "exam:2025-13",
+      "exam:2022-14",
+      "exam:2017-44",
+      "exam:2018-14"
+    ]
+  },
+  {
+    "id": "eval-018",
+    "bucket": "semantic",
+    "query": "高速缓存组相联映射怎么切分主存地址",
+    "expected_ids": [
+      "exam:2018-44",
+      "exam:2024-16",
+      "exam:2019-46",
+      "exam:2021-16"
+    ]
+  },
+  {
+    "id": "eval-019",
+    "bucket": "semantic",
+    "query": "TCP 拥塞窗口在慢开始和拥塞避免阶段怎么变化",
+    "expected_ids": [
+      "exam:2017-39",
+      "exam:2022-38",
+      "exam:2023-47",
+      "note:23-3"
+    ]
+  },
+  {
+    "id": "eval-020",
+    "bucket": "semantic",
+    "query": "IPv4 数据报经过小 MTU 链路怎么分片计算偏移",
+    "expected_ids": [
+      "exam:2018-47",
+      "exam:2021-36",
+      "note:22-2"
+    ]
+  },
+  {
+    "id": "eval-021",
+    "bucket": "semantic",
+    "query": "时间片用完但没运行结束的进程进入哪个队列",
+    "expected_ids": [
+      "exam:2017-27",
+      "exam:2019-24",
+      "exam:2021-25",
+      "exam:2021-27"
+    ]
+  },
+  {
+    "id": "eval-022",
+    "bucket": "semantic",
+    "query": "DMA 传送整块磁盘数据完之后怎么通知 CPU",
+    "expected_ids": [
+      "exam:2017-32",
+      "exam:2018-43",
+      "exam:2019-22",
+      "exam:2020-22"
+    ]
+  },
+  {
+    "id": "eval-023",
+    "bucket": "semantic",
+    "query": "索引结点里直接地址和各级间接地址决定什么上限",
+    "expected_ids": [
+      "exam:2018-46",
+      "exam:2022-45",
+      "exam:2026-46"
+    ]
+  },
+  {
+    "id": "eval-024",
+    "bucket": "semantic",
+    "query": "最佳适应分区分配为什么容易产生很多小碎片",
+    "expected_ids": [
+      "exam:2019-32"
+    ]
+  },
+  {
+    "id": "eval-025",
+    "bucket": "semantic",
+    "query": "非抢占式调度和抢占式调度的平均周转时间计算",
+    "expected_ids": [
+      "exam:2018-24",
+      "exam:2023-29",
+      "exam:2024-30",
+      "note:15-3"
+    ]
+  },
+  {
+    "id": "eval-026",
+    "bucket": "semantic",
+    "query": "DNS 域名解析中递归和迭代查询有什么差别",
+    "expected_ids": [
+      "exam:2020-40",
+      "note:24-1"
+    ]
+  },
+  {
+    "id": "eval-027",
+    "bucket": "prompt_excerpt",
+    "query": "计算机网络真题里问：甲乙双方使用 3 位序号的双向 GBN，始终捎带确认。Sx,y 表示甲发帧，x 是本？",
+    "expected_ids": [
+      "exam:2017-47"
+    ]
+  },
+  {
+    "id": "eval-028",
+    "bucket": "prompt_excerpt",
+    "query": "操作系统真题里问：进程 P 通过系统调用从键盘接收一个字符，起初输入缓冲区为空。标记操作为①P 插入就？",
+    "expected_ids": [
+      "exam:2023-46"
+    ]
+  },
+  {
+    "id": "eval-029",
+    "bucket": "prompt_excerpt",
+    "query": "操作系统真题里问：关于内存映射文件，判断下列说法组合是否正确。Ⅰ 可实现进程间通信。Ⅱ 实现了页面到磁？",
+    "expected_ids": [
+      "exam:2025-30"
+    ]
+  },
+  {
+    "id": "eval-030",
+    "bucket": "prompt_excerpt",
+    "query": "操作系统真题里问：资源 A 和 B 各 6 份。P1～P3 目前分别持有 (2,3)、(2,1)、(1？",
+    "expected_ids": [
+      "exam:2020-27"
+    ]
+  },
+  {
+    "id": "eval-031",
+    "bucket": "prompt_excerpt",
+    "query": "数据结构真题里问：空散列表长 7，初址为 k mod 7，冲突时线性探查。依次存入 22、43、15？",
+    "expected_ids": [
+      "exam:2018-9"
+    ]
+  },
+  {
+    "id": "eval-032",
+    "bucket": "prompt_excerpt",
+    "query": "数据结构真题里问：近乎有序、规模很小、要求常数额外空间、必须稳定四种要求中，哪些会支持选用直接插入而舍？",
+    "expected_ids": [
+      "exam:2022-11"
+    ]
+  },
+  {
+    "id": "eval-033",
+    "bucket": "prompt_excerpt",
+    "query": "计算机网络真题里问：在带宽 200 kHz 的理想无噪声信道上用 4 个不同振幅进行 ASK 调制，最高？",
+    "expected_ids": [
+      "exam:2022-34"
+    ]
+  },
+  {
+    "id": "eval-034",
+    "bucket": "prompt_excerpt",
+    "query": "操作系统真题里问：哪些时机会运行进程调度程序？Ⅰ 完成中断处理，Ⅱ 当前进程阻塞，Ⅲ 当前进程结束，Ⅳ？",
+    "expected_ids": [
+      "exam:2021-27"
+    ]
+  },
+  {
+    "id": "eval-035",
+    "bucket": "prompt_excerpt",
+    "query": "计算机组成原理真题里问：两批整数的绝对值上限分别为 2²⁰ 和 2⁴⁰。可用 32 位带符号整数、单精度或双？",
+    "expected_ids": [
+      "exam:2024-14"
+    ]
+  },
+  {
+    "id": "eval-036",
+    "bucket": "prompt_excerpt",
+    "query": "计算机组成原理真题里问：虚址 30 位、物址 24 位，按字节编址，页长 4 KB。TLB 初始为空，8 组？",
+    "expected_ids": [
+      "exam:2021-44"
+    ]
+  },
+  {
+    "id": "eval-037",
+    "bucket": "prompt_excerpt",
+    "query": "操作系统真题里问：在支持虚拟存储器系统的指令执行过程中，判断正确说法。A 地址转换由操作系统完成。B？",
+    "expected_ids": [
+      "exam:2026-24"
+    ]
+  },
+  {
+    "id": "eval-038",
+    "bucket": "prompt_excerpt",
+    "query": "操作系统真题里问：五个操作可并发执行，但 C 必须等 A、B 都完成，E 必须等 C、D 都完成。请定？",
+    "expected_ids": [
+      "exam:2020-45"
+    ]
+  },
+  {
+    "id": "eval-039",
+    "bucket": "prompt_excerpt",
+    "query": "操作系统真题里问：进程 P1、P2 共享映射文件 R 的同一驻留页，考察页内相同偏移。该文件在两个进程？",
+    "expected_ids": [
+      "exam:2026-30"
+    ]
+  },
+  {
+    "id": "eval-040",
+    "bucket": "prompt_excerpt",
+    "query": "计算机组成原理真题里问：五段流水的组合逻辑延迟依次为 80、50、50、70、50 ps，每段另有 20 p？",
+    "expected_ids": [
+      "exam:2018-20"
+    ]
+  },
+  {
+    "id": "eval-041",
+    "bucket": "prompt_excerpt",
+    "query": "计算机网络真题里问：判断网络分层的哪种说法错误。各层可分别演进、层数越多处理效率越高、层间接口明确、下层？",
+    "expected_ids": [
+      "exam:2026-33"
+    ]
+  },
+  {
+    "id": "eval-042",
+    "bucket": "prompt_excerpt",
+    "query": "数据结构真题里问：在有向无环图上递归 DFS，所有顶点都能遍历到。若每个顶点在递归返回前才输出，所得次？",
+    "expected_ids": [
+      "exam:2020-6"
+    ]
+  },
+  {
+    "id": "eval-043",
+    "bucket": "prompt_excerpt",
+    "query": "计算机组成原理真题里问：32 位小端机按字节编址，页长 4 KB，int 占 4 B。sum+=a[i] 依？",
+    "expected_ids": [
+      "exam:2024-44"
+    ]
+  },
+  {
+    "id": "eval-044",
+    "bucket": "prompt_excerpt",
+    "query": "数据结构真题里问：六个字符出现 3、4、5、6、8、10 次。按哈夫曼算法计算其加权平均码长？",
+    "expected_ids": [
+      "exam:2023-4"
+    ]
+  },
+  {
+    "id": "eval-045",
+    "bucket": "prompt_excerpt",
+    "query": "数据结构真题里问：散列表中，初始地址相同的不同关键字称为同义词。下列哪项正确？A. 表未满时，步长为？",
+    "expected_ids": [
+      "exam:2025-9"
+    ]
+  },
+  {
+    "id": "eval-046",
+    "bucket": "prompt_excerpt",
+    "query": "计算机网络真题里问：接口外形、引脚功能、二进制电平与网卡 MAC 地址中，哪一项不由物理层接口标准约定？",
+    "expected_ids": [
+      "exam:2018-34"
+    ]
+  },
+  {
+    "id": "eval-047",
+    "bucket": "prompt_excerpt",
+    "query": "操作系统真题里问：给磁盘做逻辑格式化时会完成哪些任务？Ⅰ 划分分区，Ⅱ 建立根目录，Ⅲ 决定扇区校验字？",
+    "expected_ids": [
+      "exam:2017-29"
+    ]
+  },
+  {
+    "id": "eval-048",
+    "bucket": "prompt_excerpt",
+    "query": "计算机组成原理真题里问：CPU 有 30 根地址线，以字节为单位编址。RAM 和 ROM 按 3 比 1 占？",
+    "expected_ids": [
+      "exam:2023-15"
+    ]
+  },
+  {
+    "id": "eval-049",
+    "bucket": "prompt_excerpt",
+    "query": "计算机网络真题里问：AS1 的 R11、R12、R13 位于图上排，R14、R15、R16 位于下排。链？",
+    "expected_ids": [
+      "exam:2024-47"
+    ]
+  },
+  {
+    "id": "eval-050",
+    "bucket": "prompt_excerpt",
+    "query": "数据结构真题里问：按 6,9,1,5,8,4,7 的次序向空大根堆逐项插入。请给出最终的层序数组？",
+    "expected_ids": [
+      "exam:2021-11"
+    ]
+  },
+  {
+    "id": "eval-051",
+    "bucket": "prompt_excerpt",
+    "query": "数据结构真题里问：从 x=0 开始，只要 (x+1)² 不超过非负整数 n，就令 x 加 1。循环停止？",
+    "expected_ids": [
+      "exam:2019-1"
+    ]
+  },
+  {
+    "id": "eval-052",
+    "bucket": "prompt_excerpt",
+    "query": "操作系统真题里问：一次中断涉及Ⅰ 记录被打断的执行位置，Ⅱ 提供中断服务，Ⅲ 初始化中断向量表，Ⅳ 保？",
+    "expected_ids": [
+      "exam:2020-25"
+    ]
+  },
+  {
+    "id": "eval-053",
+    "bucket": "prompt_excerpt",
+    "query": "操作系统真题里问：支持设备独立性的系统中哪条说法有误？A 可通过文件名使用设备。B 应用可引用逻辑设备？",
+    "expected_ids": [
+      "exam:2020-30"
+    ]
+  },
+  {
+    "id": "eval-054",
+    "bucket": "prompt_excerpt",
+    "query": "计算机组成原理真题里问：比较 NMI 和可屏蔽中断，找出错误项。A 关中断也能响应 NMI，B 可屏蔽请求一？",
+    "expected_ids": [
+      "exam:2020-21"
+    ]
+  },
+  {
+    "id": "eval-055",
+    "bucket": "prompt_excerpt",
+    "query": "计算机网络真题里问：A 通过 54 Mb/s 的 802.11 链路向 AP 发 1998 B 数据帧？",
+    "expected_ids": [
+      "exam:2024-36"
+    ]
+  },
+  {
+    "id": "eval-056",
+    "bucket": "prompt_excerpt",
+    "query": "计算机网络真题里问：C 先发 FIN 主动关闭与 S 的 TCP 连接。RTT 为 50 ms，路径对称？",
+    "expected_ids": [
+      "exam:2022-39"
+    ]
+  },
+  {
+    "id": "eval-057",
+    "bucket": "prompt_excerpt",
+    "query": "操作系统真题里问：找出线程管理中的错误说法。A 内核线程由 OS 调度。B OS 为每个纯用户级线程建？",
+    "expected_ids": [
+      "exam:2019-23"
+    ]
+  },
+  {
+    "id": "eval-058",
+    "bucket": "prompt_excerpt",
+    "query": "计算机网络真题里问：题图中路由器连接左右两部分网络，含一组由集线器共用的链路及另外三段独立链路。分别数出？",
+    "expected_ids": [
+      "exam:2020-35"
+    ]
+  },
+  {
+    "id": "eval-059",
+    "bucket": "prompt_excerpt",
+    "query": "计算机组成原理真题里问：事件有Ⅰ 访存时发现页面未驻留，Ⅱ 定时器到期，Ⅲ 网卡收到报文。哪些是由当前指令之？",
+    "expected_ids": [
+      "exam:2020-20"
+    ]
+  },
+  {
+    "id": "eval-060",
+    "bucket": "prompt_excerpt",
+    "query": "计算机组成原理真题里问：周期挪用 DMA 输入 512 B，缓冲寄存器为 32 位。哪项错误？A 每满 32？",
+    "expected_ids": [
+      "exam:2020-22"
+    ]
+  },
+  {
+    "id": "eval-061",
+    "bucket": "prompt_excerpt",
+    "query": "计算机组成原理真题里问：以下哪项技术选择可以由处理器实现者自行决定而不改变 ISA？ A I/O 指令，B？",
+    "expected_ids": [
+      "exam:2026-16"
+    ]
+  },
+  {
+    "id": "eval-062",
+    "bucket": "topic_and_id",
+    "query": "2020 年第 6 题怎么解？",
+    "expected_ids": [
+      "exam:2020-6"
+    ]
+  },
+  {
+    "id": "eval-063",
+    "bucket": "topic_and_id",
+    "query": "线性表里的「修正 next 后，aabaab 最多向右滑几位？」真题和解析",
+    "expected_ids": [
+      "exam:2024-6"
+    ]
+  },
+  {
+    "id": "eval-064",
+    "bucket": "topic_and_id",
+    "query": "传输层里的「DNS 使用的无连接传输服务」真题和解析",
+    "expected_ids": [
+      "exam:2018-33"
+    ]
+  },
+  {
+    "id": "eval-065",
+    "bucket": "topic_and_id",
+    "query": "2021 年第 35 题怎么解？",
+    "expected_ids": [
+      "exam:2021-35"
+    ]
+  },
+  {
+    "id": "eval-066",
+    "bucket": "topic_and_id",
+    "query": "网络层里的「FTP 上传的字节序号、拥塞窗口与平均速率」真题和解析",
+    "expected_ids": [
+      "exam:2023-47"
+    ]
+  },
+  {
+    "id": "eval-067",
+    "bucket": "topic_and_id",
+    "query": "中央处理器里的「总线传输单位」真题和解析",
+    "expected_ids": [
+      "exam:2021-19"
+    ]
+  },
+  {
+    "id": "eval-068",
+    "bucket": "topic_and_id",
+    "query": "2019 年第 46 题怎么解？",
+    "expected_ids": [
+      "exam:2019-46"
+    ]
+  },
+  {
+    "id": "eval-069",
+    "bucket": "topic_and_id",
+    "query": "进程管理里的「地址翻译与异常处理分工」真题和解析",
+    "expected_ids": [
+      "exam:2026-24"
+    ]
+  },
+  {
+    "id": "eval-070",
+    "bucket": "topic_and_id",
+    "query": "操作系统基础里的「swap 原子互斥与忙等边界」真题和解析",
+    "expected_ids": [
+      "exam:2023-45"
+    ]
+  },
+  {
+    "id": "eval-071",
+    "bucket": "topic_and_id",
+    "query": "2024 年第 32 题怎么解？",
+    "expected_ids": [
+      "exam:2024-32"
+    ]
+  },
+  {
+    "id": "eval-072",
+    "bucket": "topic_and_id",
+    "query": "栈、队列和数组里的「由 k 个叶结点推出满二叉树总规模」真题和解析",
+    "expected_ids": [
+      "exam:2018-4"
+    ]
+  },
+  {
+    "id": "eval-073",
+    "bucket": "topic_and_id",
+    "query": "物理层里的「以太网第 11 次冲突后的退避上限」真题和解析",
+    "expected_ids": [
+      "exam:2025-35"
+    ]
+  },
+  {
+    "id": "eval-074",
+    "bucket": "topic_and_id",
+    "query": "2022 年第 20 题怎么解？",
+    "expected_ids": [
+      "exam:2022-20"
+    ]
+  },
+  {
+    "id": "eval-075",
+    "bucket": "topic_and_id",
+    "query": "指令系统里的「两种存储器的访问依据」真题和解析",
+    "expected_ids": [
+      "exam:2017-18"
+    ]
+  },
+  {
+    "id": "eval-076",
+    "bucket": "topic_and_id",
+    "query": "图里的「三阶 B 树高度 3 的最大结点数」真题和解析",
+    "expected_ids": [
+      "exam:2021-9"
+    ]
+  },
+  {
+    "id": "eval-077",
+    "bucket": "topic_and_id",
+    "query": "2017 年第 24 题怎么解？",
+    "expected_ids": [
+      "exam:2017-24"
+    ]
+  },
+  {
+    "id": "eval-078",
+    "bucket": "topic_and_id",
+    "query": "基本概念里的「由二维数组地址差推导每行列数」真题和解析",
+    "expected_ids": [
+      "exam:2021-3"
+    ]
+  },
+  {
+    "id": "eval-079",
+    "bucket": "topic_and_id",
+    "query": "计算机系统概述里的「减法标志」真题和解析",
+    "expected_ids": [
+      "exam:2023-16"
+    ]
+  },
+  {
+    "id": "eval-080",
+    "bucket": "topic_and_id",
+    "query": "2025 年第 3 题怎么解？",
+    "expected_ids": [
+      "exam:2025-3"
+    ]
+  },
+  {
+    "id": "eval-081",
+    "bucket": "topic_and_id",
+    "query": "操作系统基础里的「哲学家、筷子与碗的双重约束」真题和解析",
+    "expected_ids": [
+      "exam:2019-43"
+    ]
+  },
+  {
+    "id": "eval-082",
+    "bucket": "topic_and_id",
+    "query": "中央处理器里的「三通道内存带宽」真题和解析",
+    "expected_ids": [
+      "exam:2019-19"
+    ]
+  },
+  {
+    "id": "eval-083",
+    "bucket": "topic_and_id",
+    "query": "2026 年第 41 题怎么解？",
+    "expected_ids": [
+      "exam:2026-41"
+    ]
+  },
+  {
+    "id": "eval-084",
+    "bucket": "topic_and_id",
+    "query": "图里的「从父子先后关系排除 BST 插入序列」真题和解析",
+    "expected_ids": [
+      "exam:2020-5"
+    ]
+  },
+  {
+    "id": "eval-085",
+    "bucket": "topic_and_id",
+    "query": "基本概念里的「把单链表中 p 后面的结点挪到首位」真题和解析",
+    "expected_ids": [
+      "exam:2024-1"
+    ]
+  },
+  {
+    "id": "eval-086",
+    "bucket": "topic_and_id",
+    "query": "2018 年第 15 题怎么解？",
+    "expected_ids": [
+      "exam:2018-15"
+    ]
+  },
+  {
+    "id": "eval-087",
+    "bucket": "topic_and_id",
+    "query": "树与二叉树里的「从 A 执行 Prim 并判断最小生成树是否唯一」真题和解析",
+    "expected_ids": [
+      "exam:2017-42"
+    ]
+  },
+  {
+    "id": "eval-088",
+    "bucket": "topic_and_id",
+    "query": "中央处理器里的「磁盘 CHS 地址、平均访问时间和 DMA」真题和解析",
+    "expected_ids": [
+      "exam:2022-44"
+    ]
+  },
+  {
+    "id": "eval-089",
+    "bucket": "topic_and_id",
+    "query": "2021 年第 16 题怎么解？",
+    "expected_ids": [
+      "exam:2021-16"
+    ]
+  },
+  {
+    "id": "eval-090",
+    "bucket": "topic_and_id",
+    "query": "操作系统基础里的「二级反馈队列的等待时间」真题和解析",
+    "expected_ids": [
+      "exam:2019-27"
+    ]
+  },
+  {
+    "id": "eval-091",
+    "bucket": "topic_and_id",
+    "query": "栈、队列和数组里的「森林、完全二叉树与表达式树的性质」真题和解析",
+    "expected_ids": [
+      "exam:2025-4"
+    ]
+  },
+  {
+    "id": "eval-092",
+    "bucket": "topic_and_id",
+    "query": "2021 年第 32 题怎么解？",
+    "expected_ids": [
+      "exam:2021-32"
+    ]
+  },
+  {
+    "id": "eval-093",
+    "bucket": "topic_and_id",
+    "query": "计算机系统概述里的「算术移位丢位」真题和解析",
+    "expected_ids": [
+      "exam:2026-13"
+    ]
+  },
+  {
+    "id": "eval-094",
+    "bucket": "topic_and_id",
+    "query": "存储器层次结构里的「变址寄存器的单位换算」真题和解析",
+    "expected_ids": [
+      "exam:2018-18"
+    ]
+  },
+  {
+    "id": "eval-095",
+    "bucket": "topic_and_id",
+    "query": "2023 年第 36 题怎么解？",
+    "expected_ids": [
+      "exam:2023-36"
+    ]
+  },
+  {
+    "id": "eval-096",
+    "bucket": "topic_and_id",
+    "query": "查找里的「三个有序段从左往右二路归并」真题和解析",
+    "expected_ids": [
+      "exam:2024-10"
+    ]
+  },
+  {
+    "id": "eval-097",
+    "bucket": "topic_and_id",
+    "query": "中央处理器里的「查询、中断和 DMA 分别占用多少 CPU 时间」真题和解析",
+    "expected_ids": [
+      "exam:2018-43"
+    ]
+  },
+  {
+    "id": "eval-098",
+    "bucket": "topic_and_id",
+    "query": "2018 年第 9 题怎么解？",
+    "expected_ids": [
+      "exam:2018-9"
+    ]
+  },
+  {
+    "id": "eval-099",
+    "bucket": "topic_and_id",
+    "query": "查找里的「从最后一个非叶结点开始建大根堆」真题和解析",
+    "expected_ids": [
+      "exam:2018-11"
+    ]
+  },
+  {
+    "id": "eval-100",
+    "bucket": "topic_and_id",
+    "query": "指令系统里的「CPI 为 1 的处理器」真题和解析",
+    "expected_ids": [
+      "exam:2020-17"
+    ]
+  }
+]

@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CS408 RAG 消融评测报告</title>
+<style>
+  :root { --ink:#152B42; --body:#253849; --teal:#006B70; --soft:#ECF5F5; --line:#D6E2E5; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:14px/1.6 -apple-system,BlinkMacSystemFont,"Microsoft YaHei",sans-serif; color:var(--body); background:#F7FAFB; }
+  main { max-width:1000px; margin:28px auto; padding:0 18px 40px; }
+  h1 { margin:0 0 6px; color:var(--ink); font-size:24px; }
+  .sub { color:#4D6375; margin:0 0 20px; }
+  .card { background:#fff; border:1px solid var(--line); border-radius:10px; padding:18px 20px; margin-bottom:16px; }
+  h2 { margin:0 0 12px; font-size:16px; color:var(--teal); }
+  table { width:100%; border-collapse:collapse; font-size:13px; }
+  th, td { text-align:left; padding:9px 10px; border-bottom:1px solid #EAF0F2; }
+  th { color:var(--ink); background:#F3F8F9; font-weight:600; }
+  .bar-row { display:grid; grid-template-columns:150px 1fr 64px; gap:10px; align-items:center; margin:9px 0; }
+  .bar-label { font-weight:600; color:var(--ink); }
+  .bar-track { height:18px; background:#EBF1F3; border-radius:9px; overflow:hidden; }
+  .bar-fill { height:100%; background:linear-gradient(90deg,#0A8C91,#006B70); border-radius:9px; }
+  .bar-val { text-align:right; font-variant-numeric:tabular-nums; font-weight:600; color:var(--teal); }
+  .ok { color:#0F766E; font-weight:600; }
+  .bad { color:#B91C1C; font-weight:600; }
+  .note { font-size:12px; color:#556B7C; margin-top:10px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>CS408 RAG 离线消融评测报告</h1>
+  <p class="sub">语料规模：570 条（470 道真题 + 100 条复习笔记） ｜ 黄金测试集：100 题 ｜ 工具验证：6/6（100.0%）</p>
+  <section class="card">
+    <h2>Recall@5 对比</h2>
+    <div class="bar-row"><span class="bar-label">BM25 关键词</span><div class="bar-track"><div class="bar-fill" style="width:89.0%"></div></div><span class="bar-val">89.0%</span></div><div class="bar-row"><span class="bar-label">局部向量余弦</span><div class="bar-track"><div class="bar-fill" style="width:83.0%"></div></div><span class="bar-val">83.0%</span></div><div class="bar-row"><span class="bar-label">Hybrid RRF 融合</span><div class="bar-track"><div class="bar-fill" style="width:86.0%"></div></div><span class="bar-val">86.0%</span></div><div class="bar-row"><span class="bar-label">Hybrid + Rerank</span><div class="bar-track"><div class="bar-fill" style="width:100.0%"></div></div><span class="bar-val">100.0%</span></div>
+  </section>
+  <section class="card">
+    <h2>四种检索策略详细指标</h2>
+    <table>
+      <thead><tr><th>模式</th><th>R@1</th><th>R@3</th><th>R@5</th><th>MRR@5</th><th>平均耗时</th><th>口语改写 R@5</th><th>题干节选 R@5</th><th>考点/题号 R@5</th></tr></thead>
+      <tbody><tr><td><strong>BM25 关键词</strong></td><td>85.0%</td><td>87.0%</td><td><strong>89.0%</strong></td><td>0.8628</td><td>2.80 ms</td><td>92.3%</td><td>100.0%</td><td>76.9%</td></tr><tr><td><strong>局部向量余弦</strong></td><td>75.0%</td><td>82.0%</td><td><strong>83.0%</strong></td><td>0.7858</td><td>13.84 ms</td><td>84.6%</td><td>100.0%</td><td>66.7%</td></tr><tr><td><strong>Hybrid RRF 融合</strong></td><td>79.0%</td><td>85.0%</td><td><strong>86.0%</strong></td><td>0.8208</td><td>17.62 ms</td><td>96.2%</td><td>100.0%</td><td>66.7%</td></tr><tr><td><strong>Hybrid + Rerank</strong></td><td>95.0%</td><td>100.0%</td><td><strong>100.0%</strong></td><td>0.9733</td><td>19.40 ms</td><td>100.0%</td><td>100.0%</td><td>100.0%</td></tr></tbody>
+    </table>
+    <p class="note">说明：本报告在零外部 API Key 下实测生成。“局部向量余弦”采用 char n-gram TF-IDF + 同义词扩展；设置环境变量后也可切换 OpenAI 兼容 /embeddings 接口做对比。</p>
+  </section>
+  <section class="card">
+    <h2>Tool Calling 确定性验算测试（6/6）</h2>
+    <table>
+      <thead><tr><th>测试查询</th><th>期望工具</th><th>结果</th></tr></thead>
+      <tbody><tr><td>2025 年第 26 题 LRU 缺页怎么算</td><td><code>simulate_page_replacement</code></td><td class="ok">通过</td></tr><tr><td>2019 年第 29 题 LRU 页面置换几次</td><td><code>simulate_page_replacement</code></td><td class="ok">通过</td></tr><tr><td>2018 年第 26 题银行家算法有没有安全序列</td><td><code>banker_safety</code></td><td class="ok">通过</td></tr><tr><td>2020 年第 27 题银行家安全序列是什么</td><td><code>banker_safety</code></td><td class="ok">通过</td></tr><tr><td>2019 年第 44 题 SSTF 磁盘调度次序</td><td><code>disk_schedule</code></td><td class="ok">通过</td></tr><tr><td>Belady 异常 FIFO 3个页框和4个页框缺页多少次</td><td><code>simulate_page_replacement</code></td><td class="ok">通过</td></tr></tbody>
+    </table>
+  </section>
+</main>
+</body>
+</html>

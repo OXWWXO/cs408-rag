@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CS408 RAG · 可评测 408 助教</title>
+<style>
+  :root { --ink:#152B42; --body:#253849; --teal:#006B70; --soft:#EAF4F4; --line:#D5E2E5; --bg:#F6F9FA; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:14px/1.6 -apple-system,BlinkMacSystemFont,"Microsoft YaHei",sans-serif; background:var(--bg); color:var(--body); }
+  main { max-width:980px; margin:24px auto; padding:0 16px 40px; }
+  header { display:flex; justify-content:space-between; align-items:flex-end; gap:12px; margin-bottom:16px; flex-wrap:wrap; }
+  h1 { margin:0; font-size:22px; color:var(--ink); }
+  .badge { background:var(--soft); color:var(--teal); border:1px solid #C5DFDF; border-radius:999px; padding:2px 10px; font-size:12px; font-weight:600; }
+  .tabs { display:flex; gap:8px; margin-bottom:14px; }
+  .tab { border:1px solid var(--line); background:#fff; color:var(--ink); border-radius:8px; padding:6px 14px; cursor:pointer; font-weight:600; }
+  .tab.active { background:var(--teal); color:#fff; border-color:var(--teal); }
+  .card { background:#fff; border:1px solid var(--line); border-radius:10px; padding:16px 18px; margin-bottom:14px; }
+  .row { display:flex; gap:8px; flex-wrap:wrap; }
+  input[type=text] { flex:1; min-width:240px; padding:9px 12px; border:1px solid #BDD0D5; border-radius:8px; font-size:14px; }
+  select, button.primary { padding:9px 12px; border-radius:8px; font-size:14px; }
+  select { border:1px solid #BDD0D5; background:#fff; }
+  button.primary { border:none; background:var(--teal); color:#fff; font-weight:600; cursor:pointer; }
+  .chips { display:flex; flex-wrap:wrap; gap:6px; margin-top:10px; }
+  .chip { background:#F2F6F8; border:1px solid var(--line); border-radius:999px; padding:4px 10px; font-size:12px; cursor:pointer; color:var(--ink); }
+  .chip:hover { background:var(--soft); border-color:#9ECACA; }
+  pre.answer { white-space:pre-wrap; margin:0; font-family:inherit; background:#F8FBFC; border:1px solid #E3ECEE; border-radius:8px; padding:12px; }
+  .meta { font-size:12px; color:#526A7B; margin-bottom:8px; }
+  .cite { border-top:1px solid #EDF2F4; padding:8px 0; display:flex; justify-content:space-between; gap:10px; align-items:center; }
+  .cite:first-child { border-top:none; }
+  .cite a { color:var(--teal); text-decoration:none; font-weight:600; white-space:nowrap; }
+  .tool-box { background:#F3FAF7; border:1px solid #C8E5DB; border-radius:8px; padding:10px 12px; margin-top:10px; font-size:13px; }
+  table { width:100%; border-collapse:collapse; font-size:13px; }
+  th, td { text-align:left; padding:8px 9px; border-bottom:1px solid #EAF0F2; }
+  th { background:#F3F8F9; color:var(--ink); }
+  .hidden { display:none; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div>
+      <h1>CS408 RAG · 可评测 408 助教</h1>
+      <div class="meta" id="meta">正在加载语料信息…</div>
+    </div>
+    <span class="badge">零 Key 离线可运行</span>
+  </header>
+  <div class="tabs">
+    <button class="tab active" onclick="showTab('qa', this)">问答与工具调用</button>
+    <button class="tab" onclick="showTab('eval', this)">100 题消融评测</button>
+  </div>
+
+  <section id="tab-qa">
+    <div class="card">
+      <div class="row">
+        <input id="q" type="text" placeholder="输入 408 问题，如：2025 年第 26 题 LRU 缺页怎么算" onkeydown="if(event.key==='Enter') ask()">
+        <select id="mode">
+          <option value="hybrid_rerank">Hybrid + Rerank</option>
+          <option value="hybrid_rrf">Hybrid RRF 融合</option>
+          <option value="vector">局部向量余弦</option>
+          <option value="bm25">BM25 关键词</option>
+        </select>
+        <button class="primary" onclick="ask()">检索并作答</button>
+      </div>
+      <div class="chips">
+        <span class="chip" onclick="preset(this.textContent)">2025 年第 26 题 LRU 缺页怎么算</span>
+        <span class="chip" onclick="preset(this.textContent)">页框增加以后缺页率反而上升的现象叫什么</span>
+        <span class="chip" onclick="preset(this.textContent)">2018 年第 26 题银行家算法有没有安全序列</span>
+        <span class="chip" onclick="preset(this.textContent)">2019 年第 44 题 SSTF 磁盘调度次序</span>
+        <span class="chip" onclick="preset(this.textContent)">三个一模一样的确认号会触发 TCP 什么机制</span>
+      </div>
+    </div>
+    <div id="result" class="hidden">
+      <div class="card">
+        <div class="meta" id="res-meta"></div>
+        <pre class="answer" id="answer"></pre>
+        <div id="tools"></div>
+      </div>
+      <div class="card">
+        <strong>引用出处（Top-5）</strong>
+        <div id="cites"></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="tab-eval" class="hidden">
+    <div class="card" id="eval-box">正在加载评测结果…</div>
+  </section>
+</main>
+<script>
+const labels = {
+  bm25: 'BM25 关键词',
+  vector: '局部向量余弦',
+  hybrid_rrf: 'Hybrid RRF 融合',
+  hybrid_rerank: 'Hybrid + Rerank',
+};
+async function loadMeta() {
+  const m = await (await fetch('/api/meta')).json();
+  document.getElementById('meta').textContent = `语料 ${m.corpus_size} 条（470 道真题 + 100 条笔记） · 当前${m.has_api_key ? '已检测到 API Key' : '离线模式'}`;
+}
+function showTab(id, el) {
+  document.getElementById('tab-qa').classList.toggle('hidden', id !== 'qa');
+  document.getElementById('tab-eval').classList.toggle('hidden', id !== 'eval');
+  document.querySelectorAll('.tab').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+  if (id === 'eval') loadEval();
+}
+function preset(text) {
+  document.getElementById('q').value = text;
+  ask();
+}
+async function ask() {
+  const query = document.getElementById('q').value.trim();
+  const mode = document.getElementById('mode').value;
+  if (!query) return;
+  const res = await (await fetch('/api/ask', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({query, mode}),
+  })).json();
+  document.getElementById('result').classList.remove('hidden');
+  if (res.error) {
+    document.getElementById('res-meta').textContent = '请求失败';
+    document.getElementById('answer').textContent = res.error;
+    document.getElementById('tools').innerHTML = '';
+    document.getElementById('cites').innerHTML = '';
+    return;
+  }
+  document.getElementById('res-meta').textContent = `模式：${labels[res.mode] || res.mode} · 检索耗时 ${res.retrieval_ms} ms · 总耗时 ${res.latency_ms} ms · 引擎：${res.provider}`;
+  document.getElementById('answer').textContent = res.answer;
+  document.getElementById('tools').innerHTML = (res.tool_calls || []).map(c =>
+    `<div class="tool-box"><strong>Tool Call:</strong> <code>${c.tool}</code>(${JSON.stringify(c.args)})</div>`
+  ).join('');
+  document.getElementById('cites').innerHTML = (res.citations || []).map(c =>
+    `<div class="cite"><div><code>[${c.id}]</code> ${c.title} <span style="color:#64748B">(${c.score})</span></div><a href="${c.lab_url}" target="_blank" rel="noopener">${c.runnable ? '直接推演 ↗' : '查看解析 ↗'}</a></div>`
+  ).join('');
+}
+async function loadEval() {
+  const box = document.getElementById('eval-box');
+  const data = await (await fetch('/api/eval')).json();
+  if (data.error) { box.textContent = data.error; return; }
+  const rows = Object.entries(data.modes).map(([k, m]) => `
+    <tr>
+      <td><strong>${labels[k] || k}</strong></td>
+      <td>${m.recall_at_1}%</td><td>${m.recall_at_3}%</td><td><strong>${m.recall_at_5}%</strong></td>
+      <td>${m.mrr_at_5}</td><td>${m.avg_latency_ms} ms</td>
+      <td>${m.by_bucket_r5.semantic}%</td><td>${m.by_bucket_r5.prompt_excerpt}%</td><td>${m.by_bucket_r5.topic_and_id}%</td>
+    </tr>`).join('');
+  box.innerHTML = `<p class="meta">语料 ${data.corpus_size} 条 · 黄金集 ${data.eval_queries} 题 · 工具验算 ${data.tools.passed}/${data.tools.total}（${data.tools.accuracy}%）</p>
+    <table><thead><tr><th>模式</th><th>R@1</th><th>R@3</th><th>R@5</th><th>MRR@5</th><th>耗时</th><th>口语改写</th><th>题干节选</th><th>考点/题号</th></tr></thead><tbody>${rows}</tbody></table>`;
+}
+loadMeta();
+</script>
+</body>
+</html>
