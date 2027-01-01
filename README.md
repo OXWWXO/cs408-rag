@@ -19,10 +19,7 @@
 
 ### 实现与演进
 
-```mermaid
-flowchart LR
-查询 --> BM25与向量召回 --> RRF融合 --> 重排 --> 引用与工具验算
-```
+![查询 → BM25 与向量双路召回 → RRF 融合 → 重排 → 引用与工具验算](docs/architecture.svg)
 
 [更新日志](CHANGELOG.md) · [版本发布](https://github.com/OXWWXO/cs408-rag/releases) · [全部作品](https://oxwwxo.github.io/)
 
