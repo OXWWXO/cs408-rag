@@ -1,55 +1,98 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 360" width="1280" height="360">
-  <rect width="1280" height="360" fill="#f3f7f7"/>
-  <rect x="20" y="20" width="1240" height="320" rx="4" fill="none" stroke="#c3d4d6" stroke-width="1.5"/>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f2faf9"/>
+      <stop offset="55%" stop-color="#eef5fc"/>
+      <stop offset="100%" stop-color="#fff4ec"/>
+    </linearGradient>
+    <radialGradient id="gTeal" cx="72%" cy="48%" r="34%">
+      <stop offset="0%" stop-color="#14b8a6" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#14b8a6" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="gOrange" cx="92%" cy="76%" r="28%">
+      <stop offset="0%" stop-color="#f97316" stop-opacity="0.24"/>
+      <stop offset="100%" stop-color="#f97316" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="rrfGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0d9488"/>
+      <stop offset="100%" stop-color="#0284c7"/>
+    </linearGradient>
+    <linearGradient id="ansGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0b1f3a"/>
+      <stop offset="100%" stop-color="#1e3a8a"/>
+    </linearGradient>
+    <linearGradient id="toolGrad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#f97316"/>
+      <stop offset="100%" stop-color="#ef4444"/>
+    </linearGradient>
+    <filter id="cardSh" x="-15%" y="-15%" width="130%" height="140%">
+      <feDropShadow dx="0" dy="8" stdDeviation="10" flood-color="#0f2f44" flood-opacity="0.14"/>
+    </filter>
+  </defs>
+  <rect width="1280" height="360" fill="url(#bg)"/>
+  <rect width="1280" height="360" fill="url(#gTeal)"/>
+  <rect width="1280" height="360" fill="url(#gOrange)"/>
+  <rect x="20" y="20" width="1240" height="320" rx="6" fill="none" stroke="#9ec5c8" stroke-width="1.5"/>
 
   <!-- Left typography -->
   <g transform="translate(88 92)">
-    <circle cx="6" cy="5" r="5" fill="#d95328"/>
-    <text x="22" y="10" fill="#006b70" font-family="ui-monospace,SFMono-Regular,Consolas,monospace" font-size="17" font-weight="700" letter-spacing="2.2">04  /  RAG &amp; EVALUATION</text>
-    <text x="0" y="108" fill="#152b42" font-family="Georgia,'Times New Roman',serif" font-style="italic" font-size="80" font-weight="700" letter-spacing="-1.5">CS408 <tspan fill="#006b70">RAG</tspan></text>
-    <text x="0" y="164" fill="#253849" font-family="'Microsoft YaHei','PingFang SC',sans-serif" font-size="25" font-weight="600" letter-spacing="2">可评测的真题 <tspan fill="#d95328">检索与验算</tspan> 助教</text>
+    <circle cx="6" cy="5" r="5.5" fill="#f97316"/>
+    <text x="22" y="10" fill="#0d7a73" font-family="ui-monospace,SFMono-Regular,Consolas,monospace" font-size="17" font-weight="800" letter-spacing="2.2">04  /  RAG &amp; EVALUATION</text>
+    <text x="0" y="110" fill="#0b1f3a" font-family="Georgia,'Times New Roman',serif" font-style="italic" font-size="82" font-weight="700" letter-spacing="-1.5">CS408 <tspan fill="#0d9488">RAG</tspan></text>
+    <text x="0" y="166" fill="#1e354d" font-family="'Microsoft YaHei','PingFang SC',sans-serif" font-size="25" font-weight="700" letter-spacing="2">可评测的真题 <tspan fill="#ea580c">检索与验算</tspan> 助教</text>
   </g>
 
   <!-- Right retrieval + rerank funnel diagram -->
-  <g transform="translate(690 54)">
-    <!-- Registration marks matching Math Lab aesthetic -->
-    <g stroke="#9db5b8" stroke-width="1.2">
+  <g transform="translate(684 54)">
+    <g stroke="#7faab0" stroke-width="1.4">
       <line x1="0" y1="8" x2="14" y2="8"/><line x1="7" y1="1" x2="7" y2="15"/>
-      <line x1="478" y1="8" x2="492" y2="8"/><line x1="485" y1="1" x2="485" y2="15"/>
+      <line x1="482" y1="8" x2="496" y2="8"/><line x1="489" y1="1" x2="489" y2="15"/>
       <line x1="0" y1="242" x2="14" y2="242"/><line x1="7" y1="235" x2="7" y2="249"/>
-      <line x1="478" y1="242" x2="492" y2="242"/><line x1="485" y1="235" x2="485" y2="249"/>
+      <line x1="482" y1="242" x2="496" y2="242"/><line x1="489" y1="235" x2="489" y2="249"/>
     </g>
 
-    <!-- Connector curves -->
-    <path d="M112 72 C164 72, 164 126, 206 126" fill="none" stroke="#6aa3a6" stroke-width="2.2"/>
-    <path d="M112 180 C164 180, 164 126, 206 126" fill="none" stroke="#6aa3a6" stroke-width="2.2"/>
-    <path d="M312 126 L364 126" fill="none" stroke="#006b70" stroke-width="2.8"/>
-    <path d="M412 158 L412 192" fill="none" stroke="#d95328" stroke-width="2.2" stroke-dasharray="4 4"/>
+    <!-- Vivid connector curves -->
+    <path d="M126 72 C170 72, 168 126, 206 126" fill="none" stroke="#0d9488" stroke-width="3.2"/>
+    <path d="M126 180 C170 180, 168 126, 206 126" fill="none" stroke="#0284c7" stroke-width="3.2"/>
+    <path d="M322 126 L364 126" fill="none" stroke="#0b1f3a" stroke-width="3.5"/>
+    <path d="M422 162 L422 192" fill="none" stroke="#ea580c" stroke-width="2.6" stroke-dasharray="4 4"/>
 
     <!-- BM25 card -->
-    <rect x="18" y="42" width="110" height="60" rx="8" fill="#ffffff" stroke="#8eb6b8" stroke-width="1.8"/>
-    <text x="73" y="68" text-anchor="middle" fill="#152b42" font-family="ui-monospace,Consolas,monospace" font-size="14" font-weight="700">BM25</text>
-    <text x="73" y="88" text-anchor="middle" fill="#526b78" font-family="'Microsoft YaHei',sans-serif" font-size="12">关键词召回</text>
+    <g filter="url(#cardSh)">
+      <rect x="16" y="40" width="114" height="64" rx="10" fill="#ffffff" stroke="#14b8a6" stroke-width="2.4"/>
+      <rect x="16" y="40" width="6" height="64" rx="3" fill="#0d9488"/>
+      <text x="76" y="68" text-anchor="middle" fill="#0f766e" font-family="ui-monospace,Consolas,monospace" font-size="15" font-weight="800">BM25</text>
+      <text x="76" y="89" text-anchor="middle" fill="#475569" font-family="'Microsoft YaHei',sans-serif" font-size="12" font-weight="600">关键词召回</text>
+    </g>
 
     <!-- Vector card -->
-    <rect x="18" y="150" width="110" height="60" rx="8" fill="#ffffff" stroke="#8eb6b8" stroke-width="1.8"/>
-    <text x="73" y="176" text-anchor="middle" fill="#152b42" font-family="ui-monospace,Consolas,monospace" font-size="14" font-weight="700">Vector</text>
-    <text x="73" y="196" text-anchor="middle" fill="#526b78" font-family="'Microsoft YaHei',sans-serif" font-size="12">语义余弦</text>
+    <g filter="url(#cardSh)">
+      <rect x="16" y="148" width="114" height="64" rx="10" fill="#ffffff" stroke="#38bdf8" stroke-width="2.4"/>
+      <rect x="16" y="148" width="6" height="64" rx="3" fill="#0284c7"/>
+      <text x="76" y="176" text-anchor="middle" fill="#0369a1" font-family="ui-monospace,Consolas,monospace" font-size="15" font-weight="800">Vector</text>
+      <text x="76" y="197" text-anchor="middle" fill="#475569" font-family="'Microsoft YaHei',sans-serif" font-size="12" font-weight="600">语义余弦</text>
+    </g>
 
     <!-- RRF + Rerank -->
-    <rect x="200" y="88" width="118" height="76" rx="10" fill="#006b70"/>
-    <text x="259" y="121" text-anchor="middle" fill="#ffffff" font-family="ui-monospace,Consolas,monospace" font-size="15" font-weight="700">RRF+Rerank</text>
-    <text x="259" y="144" text-anchor="middle" fill="#c9ecec" font-family="'Microsoft YaHei',sans-serif" font-size="12">融合重排</text>
+    <g filter="url(#cardSh)">
+      <rect x="200" y="84" width="124" height="84" rx="12" fill="url(#rrfGrad)"/>
+      <text x="262" y="121" text-anchor="middle" fill="#ffffff" font-family="ui-monospace,Consolas,monospace" font-size="15" font-weight="800">RRF+Rerank</text>
+      <text x="262" y="145" text-anchor="middle" fill="#d4f7f5" font-family="'Microsoft YaHei',sans-serif" font-size="12.5" font-weight="600">融合重排</text>
+    </g>
 
-    <!-- Answer / Tool Call -->
-    <rect x="358" y="92" width="112" height="68" rx="10" fill="#152b42"/>
-    <text x="414" y="122" text-anchor="middle" fill="#7be3d6" font-family="ui-monospace,Consolas,monospace" font-size="14" font-weight="700">Hit@5 100%</text>
-    <text x="414" y="143" text-anchor="middle" fill="#d3e0eb" font-family="'Microsoft YaHei',sans-serif" font-size="12">引用 + 验算</text>
+    <!-- Answer -->
+    <g filter="url(#cardSh)">
+      <rect x="362" y="88" width="120" height="76" rx="12" fill="url(#ansGrad)"/>
+      <text x="422" y="122" text-anchor="middle" fill="#5eead4" font-family="ui-monospace,Consolas,monospace" font-size="15" font-weight="800">Hit@5 100%</text>
+      <text x="422" y="145" text-anchor="middle" fill="#dbeafe" font-family="'Microsoft YaHei',sans-serif" font-size="12" font-weight="600">引用 + 验算</text>
+    </g>
 
     <!-- Tool pill -->
-    <rect x="356" y="190" width="116" height="32" rx="16" fill="#fff1eb" stroke="#e8a189" stroke-width="1.5"/>
-    <text x="414" y="211" text-anchor="middle" fill="#b8421b" font-family="ui-monospace,Consolas,monospace" font-size="12" font-weight="700">Tools 6/6 ✓</text>
+    <g filter="url(#cardSh)">
+      <rect x="362" y="190" width="120" height="34" rx="17" fill="url(#toolGrad)"/>
+      <text x="422" y="212" text-anchor="middle" fill="#ffffff" font-family="ui-monospace,Consolas,monospace" font-size="13" font-weight="800">Tools 6/6 ✓</text>
+    </g>
 
-    <text x="24" y="246" fill="#5d7882" font-family="ui-monospace,Consolas,monospace" font-size="12" letter-spacing="1.2">570 DOCS · 100 DEV + 200 HOLDOUT</text>
+    <text x="20" y="246" fill="#476675" font-family="ui-monospace,Consolas,monospace" font-size="12" font-weight="700" letter-spacing="1.2">570 DOCS · 100 DEV + 200 HOLDOUT</text>
   </g>
 </svg>

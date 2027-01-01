@@ -339,25 +339,33 @@ def render_html(report: dict[str, Any]) -> str:
   * {{ box-sizing:border-box; }}
   body {{ margin:0; font:14px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei",sans-serif; color:var(--body); background:var(--bg); font-variant-numeric:tabular-nums; }}
   main {{ max-width:1040px; margin:0 auto; padding:28px 18px 48px; }}
-  .hero {{ background:linear-gradient(135deg,var(--hero) 0%,#124a52 100%); color:var(--hero-ink); border-radius:18px; padding:32px 30px; margin-bottom:18px; box-shadow:var(--shadow); }}
-  .eyebrow {{ font:700 12px/1 ui-monospace,SFMono-Regular,Consolas,monospace; letter-spacing:.14em; color:var(--accent); margin-bottom:12px; }}
-  h1 {{ margin:0 0 8px; color:var(--hero-ink); font-size:clamp(24px,4vw,34px); line-height:1.2; letter-spacing:-.02em; }}
-  .sub {{ color:var(--hero-sub); margin:0; font-size:14px; }}
+  .hero {{ background:radial-gradient(circle at 88% 20%,rgba(45,212,191,.34),transparent 42%),radial-gradient(circle at 12% 95%,rgba(249,115,22,.22),transparent 40%),linear-gradient(135deg,#09242b 0%,#0f4c5c 55%,#1d4ed8 100%); color:var(--hero-ink); border-radius:20px; padding:34px 32px; margin-bottom:18px; box-shadow:var(--shadow); }}
+  .eyebrow {{ font:800 12px/1 ui-monospace,SFMono-Regular,Consolas,monospace; letter-spacing:.14em; color:#5eead4; margin-bottom:12px; }}
+  h1 {{ margin:0 0 8px; color:#fff; font-size:clamp(25px,4vw,36px); line-height:1.18; letter-spacing:-.02em; }}
+  .sub {{ color:#d8f3f2; margin:0; font-size:14px; }}
   .kpis {{ display:grid; grid-template-columns:repeat(auto-fit,minmax(165px,1fr)); gap:12px; margin-bottom:18px; }}
-  .kpi {{ background:var(--card); border:1px solid var(--line); border-radius:14px; padding:16px 18px; box-shadow:var(--shadow); }}
-  .kpi span {{ display:block; font-size:12px; color:var(--muted); margin-bottom:4px; }}
-  .kpi strong {{ display:block; font-size:26px; line-height:1.2; color:var(--ink); letter-spacing:-.02em; }}
+  .kpi {{ background:var(--card); border:1px solid var(--line); border-top:4px solid #0284c7; border-radius:14px; padding:16px 18px; box-shadow:var(--shadow); }}
+  .kpi:nth-child(2) {{ border-top-color:#8b5cf6; }}
+  .kpi:nth-child(3) {{ border-top-color:#0d9488; }}
+  .kpi:nth-child(4) {{ border-top-color:#f97316; }}
+  .kpi span {{ display:block; font-size:12px; color:var(--muted); margin-bottom:4px; font-weight:600; }}
+  .kpi strong {{ display:block; font-size:28px; line-height:1.2; color:var(--ink); letter-spacing:-.02em; }}
   .kpi.hl strong {{ color:var(--teal); }}
+  .kpi:nth-child(4) strong {{ color:#ea580c; }}
+  @media (prefers-color-scheme: dark) {{ .kpi:nth-child(4) strong {{ color:#fb923c; }} }}
   .card, section {{ background:var(--card); border:1px solid var(--line); border-radius:14px; padding:20px 22px; margin-bottom:16px; box-shadow:var(--shadow); overflow-x:auto; }}
   h2 {{ margin:0 0 14px; font-size:16px; color:var(--teal); display:flex; align-items:center; gap:8px; }}
   table {{ width:100%; border-collapse:collapse; font-size:13px; }}
   th, td {{ text-align:left; padding:10px 10px; border-bottom:1px solid var(--line); }}
   th {{ color:var(--ink); background:var(--th); font-weight:600; white-space:nowrap; }}
-  .bar-row {{ display:grid; grid-template-columns:152px 1fr 68px; gap:12px; align-items:center; margin:11px 0; }}
+  .bar-row {{ display:grid; grid-template-columns:152px 1fr 68px; gap:12px; align-items:center; margin:12px 0; }}
   .bar-label {{ font-weight:600; color:var(--ink); }}
-  .bar-track {{ height:14px; background:var(--track); border-radius:999px; overflow:hidden; }}
-  .bar-fill {{ height:100%; background:linear-gradient(90deg,#14b8a6,#006b70); border-radius:999px; }}
-  .bar-val {{ text-align:right; font-weight:700; color:var(--teal); }}
+  .bar-track {{ height:16px; background:var(--track); border-radius:999px; overflow:hidden; }}
+  .bar-fill {{ height:100%; background:linear-gradient(90deg,#0ea5e9,#0284c7); border-radius:999px; }}
+  .bar-row:nth-of-type(2) .bar-fill {{ background:linear-gradient(90deg,#a855f7,#7c3aed); }}
+  .bar-row:nth-of-type(3) .bar-fill {{ background:linear-gradient(90deg,#f59e0b,#ea580c); }}
+  .bar-row:nth-of-type(4) .bar-fill {{ background:linear-gradient(90deg,#14b8a6,#0f766e); }}
+  .bar-val {{ text-align:right; font-weight:800; color:var(--teal); }}
   .ok {{ color:#0f766e; font-weight:700; }}
   .bad {{ color:#dc2626; font-weight:700; }}
   @media (prefers-color-scheme: dark) {{ .ok {{ color:#4fd1c5; }} .bad {{ color:#f87171; }} }}

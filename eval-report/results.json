@@ -2849,7 +2849,7 @@
       "hit_at_3": 87.0,
       "hit_at_5": 89.0,
       "mrr_at_5": 0.8628,
-      "avg_latency_ms": 0.836,
+      "avg_latency_ms": 0.832,
       "by_bucket_hit5": {
         "semantic": 92.3,
         "prompt_excerpt": 100.0,
@@ -5703,7 +5703,7 @@
       "hit_at_3": 82.0,
       "hit_at_5": 83.0,
       "mrr_at_5": 0.7858,
-      "avg_latency_ms": 4.444,
+      "avg_latency_ms": 4.342,
       "by_bucket_hit5": {
         "semantic": 84.6,
         "prompt_excerpt": 100.0,
@@ -8557,7 +8557,7 @@
       "hit_at_3": 85.0,
       "hit_at_5": 86.0,
       "mrr_at_5": 0.8208,
-      "avg_latency_ms": 5.727,
+      "avg_latency_ms": 5.601,
       "by_bucket_hit5": {
         "semantic": 96.2,
         "prompt_excerpt": 100.0,
@@ -11411,7 +11411,7 @@
       "hit_at_3": 100.0,
       "hit_at_5": 100.0,
       "mrr_at_5": 0.9733,
-      "avg_latency_ms": 6.247,
+      "avg_latency_ms": 6.016,
       "by_bucket_hit5": {
         "semantic": 100.0,
         "prompt_excerpt": 100.0,
@@ -17111,7 +17111,7 @@
         "hit_at_3": 80.5,
         "hit_at_5": 81.5,
         "mrr_at_5": 0.8012,
-        "avg_latency_ms": 0.477,
+        "avg_latency_ms": 0.449,
         "by_bucket_hit5": {
           "typo": 100.0,
           "short": 100.0,
@@ -22770,7 +22770,7 @@
         "hit_at_3": 78.0,
         "hit_at_5": 79.0,
         "mrr_at_5": 0.7387,
-        "avg_latency_ms": 2.471,
+        "avg_latency_ms": 2.383,
         "by_bucket_hit5": {
           "typo": 98.6,
           "short": 96.0,
@@ -28429,7 +28429,7 @@
         "hit_at_3": 80.5,
         "hit_at_5": 80.5,
         "mrr_at_5": 0.7925,
-        "avg_latency_ms": 3.131,
+        "avg_latency_ms": 3.093,
         "by_bucket_hit5": {
           "typo": 100.0,
           "short": 100.0,
@@ -34088,7 +34088,7 @@
         "hit_at_3": 100.0,
         "hit_at_5": 100.0,
         "mrr_at_5": 1.0,
-        "avg_latency_ms": 3.531,
+        "avg_latency_ms": 3.548,
         "by_bucket_hit5": {
           "typo": 100.0,
           "short": 100.0,
