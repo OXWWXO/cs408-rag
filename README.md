@@ -1,8 +1,11 @@
 # CS408 RAG · 可评测的 408 真题 RAG + Tool Calling 助教
 
+[![CS408 RAG tests](https://github.com/OXWWXO/cs408-rag/actions/workflows/test.yml/badge.svg)](https://github.com/OXWWXO/cs408-rag/actions/workflows/test.yml)
+[![Eval Report](https://img.shields.io/badge/在线评测报告-100题消融-006B70)](https://oxwwxo.github.io/cs408-rag/)
+
 一个**零外部 API Key 即可本地运行与验证**的 RAG + Tool Calling + 离线消融评测 MVP，基于 [CS408 Lab](https://github.com/OXWWXO/cs408-lab) 的结构化真题与笔记构建（**570 条文档**：470 道 2017–2026 真题 + 100 条复习笔记，其中 48 道真题带可推演参数），并预留任意 OpenAI 兼容 `/chat/completions` 与 `/embeddings` 接入能力。
 
-> 配套项目：底层流式性能评测（TTFT / TPS / P95 / 并发限流）见 [LLM Bench](https://github.com/OXWWXO/llm-bench)；交互式实验动画见 [CS408 Lab](https://oxwwxo.github.io/cs408-lab/)。
+> 在线查看 [100 题消融评测报告](https://oxwwxo.github.io/cs408-rag/) · 底层流式性能评测（TTFT / TPS / P95 / 并发限流）见 [LLM Bench](https://github.com/OXWWXO/llm-bench) · 交互式实验动画见 [CS408 Lab](https://oxwwxo.github.io/cs408-lab/)。
 
 ## 它解决了什么问题？
 
