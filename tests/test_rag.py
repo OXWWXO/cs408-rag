@@ -104,6 +104,12 @@ class CS408RagTests(unittest.TestCase):
             self.assertIn("parameters", item["function"])
         self.assertTrue(ids)
 
+    def test_offline_refuses_unrelated_text(self):
+        from assistant import CS408Assistant
+        bot = CS408Assistant(self.retriever)
+        self.assertFalse(bot.ask("烤面包要多少黄油")["citations"])
+        self.assertTrue(bot.ask("LRU 缺页次数")["citations"])
+
     def test_eval_pipeline_metrics_valid(self) -> None:
         eval_set = build_eval_set(self.docs, seed=42)
         self.assertEqual(len(eval_set), 100)
@@ -114,6 +120,8 @@ class CS408RagTests(unittest.TestCase):
             self.assertLessEqual(m["recall_at_1"], m["recall_at_3"])
             self.assertLessEqual(m["recall_at_3"], m["recall_at_5"])
             self.assertGreater(m["recall_at_5"], 50.0)
+            self.assertLessEqual(m["recall_at_5"],m["hit_at_5"])
+        self.assertLess(report["modes"]["bm25"]["recall_at_5"], report["modes"]["bm25"]["hit_at_5"])
 
 
 if __name__ == "__main__":

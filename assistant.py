@@ -9,7 +9,7 @@ import time
 from typing import Any
 from urllib.parse import urlsplit
 
-from retriever import HybridRetriever
+from retriever import HybridRetriever, tokenize, expand_query_terms, normalize_exam_id
 from tools import TOOLS_SCHEMA, execute_tool, route_and_execute
 
 
@@ -146,7 +146,18 @@ class CS408Assistant:
         t0 = time.perf_counter()
         ret = self.retriever.retrieve(query, mode=mode, top_k=top_k)
         hits = ret["hits"]
-        tool_calls = route_and_execute(query, hits, self.corpus_by_id)
+        # Single shared characters alone are weak evidence for an extractive answer.
+        if not live and not normalize_exam_id(query):
+            terms = {t for t in tokenize(expand_query_terms(query)) if len(t) >= 2}
+            terms -= {"如何","怎么","为什么","有多","多大","要多","列出","写一","多少","举例","给出","解答","计算"}
+            def supported(doc):
+                title = set(tokenize(doc["topic"] + " " + doc.get("chapter", "")))
+                matches = terms.intersection(tokenize(doc["body"]))
+                return bool(terms & title or len(matches) >= 2 or any(t.isascii() for t in matches))
+
+            if not any(supported(doc) for doc in hits):
+                hits = []
+        tool_calls = route_and_execute(query, hits, self.corpus_by_id) if hits else []
 
         if live:
             context = "\n\n".join(

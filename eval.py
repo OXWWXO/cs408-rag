@@ -33,7 +33,11 @@ SEMANTIC_SPECS: list[tuple[str, list[str], str]] = [
     ("条件变量 wait 会不会把管程使用权放开", ["条件变量", "wait", "管程"], "any"),
     ("纯用户级线程需不需要操作系统逐个建控制块", ["用户级线程", "控制块"], "any"),
     ("文件又想动态追加又想随机定位应该选哪种分配", ["随机", "索引分配", "链式"], "any"),
-    ("自旋锁和记录型信号量在让权等待上有什么区别", ["自旋锁", "让权等待", "信号量"], "any"),
+    (
+        "自旋锁和记录型信号量在让权等待上有什么区别",
+        ["自旋锁", "让权等待", "信号量"],
+        "any",
+    ),
     ("最优二叉树合并权值得到的 WPL 怎么算", ["哈夫曼", "WPL"], "any"),
     ("单源最短路径算法松弛操作是怎么确定距离的", ["Dijkstra", "最短路径"], "any"),
     ("KMP 模式匹配里失配以后模式串往回跳看什么表", ["KMP", "next"], "any"),
@@ -45,19 +49,25 @@ SEMANTIC_SPECS: list[tuple[str, list[str], str]] = [
     ("IPv4 数据报经过小 MTU 链路怎么分片计算偏移", ["分片", "MTU", "偏移"], "any"),
     ("时间片用完但没运行结束的进程进入哪个队列", ["时间片", "就绪", "阻塞"], "any"),
     ("DMA 传送整块磁盘数据完之后怎么通知 CPU", ["DMA", "中断"], "any"),
-    ("索引结点里直接地址和各级间接地址决定什么上限", ["inode", "间接", "最大长度"], "any"),
+    (
+        "索引结点里直接地址和各级间接地址决定什么上限",
+        ["inode", "间接", "最大长度"],
+        "any",
+    ),
     ("最佳适应分区分配为什么容易产生很多小碎片", ["最佳适应", "碎片"], "any"),
     ("非抢占式调度和抢占式调度的平均周转时间计算", ["周转时间", "调度"], "any"),
     ("DNS 域名解析中递归和迭代查询有什么差别", ["DNS", "递归", "迭代"], "any"),
 ]
 
 
-def _find_targets(docs: list[dict[str, Any]], keywords: list[str], kind_pref: str) -> list[str]:
+def _find_targets(
+    docs: list[dict[str, Any]], keywords: list[str], kind_pref: str
+) -> list[str]:
     scored: list[tuple[int, str]] = []
     for d in docs:
         if kind_pref != "any" and d["kind"] != kind_pref:
             continue
-        hay = f"{d.get('topic','')} {d.get('prompt','')} {d.get('body','')}".lower()
+        hay = f"{d.get('topic', '')} {d.get('prompt', '')} {d.get('body', '')}".lower()
         hits = sum(1 for kw in keywords if kw.lower() in hay)
         if hits >= min(2, len(keywords)):
             scored.append((hits, d["id"]))
@@ -186,12 +196,16 @@ def evaluate_tool_cases(retriever: HybridRetriever) -> dict[str, Any]:
     }
 
 
-def run_eval(retriever: HybridRetriever, eval_set: list[dict[str, Any]]) -> dict[str, Any]:
+def run_eval(
+    retriever: HybridRetriever, eval_set: list[dict[str, Any]]
+) -> dict[str, Any]:
     modes = list(HybridRetriever.MODES)
     summary: dict[str, Any] = {}
 
     for mode in modes:
         r1 = r3 = r5 = 0
+        recall = {k: 0.0 for k in (1, 3, 5)}
+        traces = []
         mrr_sum = 0.0
         lat_sum = 0.0
         bucket_stats: dict[str, dict[str, float]] = {}
@@ -201,7 +215,18 @@ def run_eval(retriever: HybridRetriever, eval_set: list[dict[str, Any]]) -> dict
             res = retriever.retrieve(item["query"], mode=mode, top_k=5)
             lat_sum += res["latency_ms"]
             got = [h["id"] for h in res["hits"]]
-            hit_rank = next((i + 1 for i, gid in enumerate(got) if gid in expected), None)
+            for k in recall:
+                recall[k] += len(expected.intersection(got[:k])) / len(expected)
+            traces.append(
+                dict(
+                    query=item["query"],
+                    expected=sorted(expected),
+                    hits=[(h["id"], h["score"]) for h in res["hits"]],
+                )
+            )
+            hit_rank = next(
+                (i + 1 for i, gid in enumerate(got) if gid in expected), None
+            )
 
             b = bucket_stats.setdefault(item["bucket"], {"n": 0, "r5": 0})
             b["n"] += 1
@@ -218,13 +243,19 @@ def run_eval(retriever: HybridRetriever, eval_set: list[dict[str, Any]]) -> dict
         n = len(eval_set)
         summary[mode] = {
             "queries": n,
-            "recall_at_1": round(r1 / n * 100, 1),
-            "recall_at_3": round(r3 / n * 100, 1),
-            "recall_at_5": round(r5 / n * 100, 1),
+            "traces": traces,
+            **{
+                f"recall_at_{k}": round(value / n * 100, 1)
+                for k, value in recall.items()
+            },
+            "hit_at_1": round(r1 / n * 100, 1),
+            "hit_at_3": round(r3 / n * 100, 1),
+            "hit_at_5": round(r5 / n * 100, 1),
             "mrr_at_5": round(mrr_sum / n, 4),
             "avg_latency_ms": round(lat_sum / n, 3),
-            "by_bucket_r5": {
-                bk: round(st["r5"] / st["n"] * 100, 1) for bk, st in bucket_stats.items()
+            "by_bucket_hit5": {
+                bk: round(st["r5"] / st["n"] * 100, 1)
+                for bk, st in bucket_stats.items()
             },
         }
 
@@ -246,13 +277,14 @@ def render_html(report: dict[str, Any]) -> str:
     }
     rows = []
     for mode, m in report["modes"].items():
-        b = m["by_bucket_r5"]
+        b = m["by_bucket_hit5"]
         rows.append(
             f"<tr>"
             f"<td><strong>{html.escape(labels.get(mode, mode))}</strong></td>"
-            f"<td>{m['recall_at_1']:.1f}%</td>"
-            f"<td>{m['recall_at_3']:.1f}%</td>"
-            f"<td><strong>{m['recall_at_5']:.1f}%</strong></td>"
+            f"<td>{m['hit_at_1']:.1f}%</td>"
+            f"<td>{m['hit_at_3']:.1f}%</td>"
+            f"<td><strong>{m['hit_at_5']:.1f}%</strong></td>"
+            f"<td>{m['recall_at_5']:.1f}%</td>"
             f"<td>{m['mrr_at_5']:.4f}</td>"
             f"<td>{m['avg_latency_ms']:.2f} ms</td>"
             f"<td>{b.get('semantic', 0):.1f}%</td>"
@@ -266,17 +298,24 @@ def render_html(report: dict[str, Any]) -> str:
         bars.append(
             f'<div class="bar-row">'
             f'<span class="bar-label">{html.escape(labels.get(mode, mode))}</span>'
-            f'<div class="bar-track"><div class="bar-fill" style="width:{m["recall_at_5"]}%"></div></div>'
-            f'<span class="bar-val">{m["recall_at_5"]:.1f}%</span>'
-            f'</div>'
+            f'<div class="bar-track"><div class="bar-fill" style="width:{m["hit_at_5"]}%"></div></div>'
+            f'<span class="bar-val">{m["hit_at_5"]:.1f}%</span>'
+            f"</div>"
         )
 
     tool_rows = "".join(
         f"<tr><td>{html.escape(d['query'])}</td><td><code>{html.escape(d['expected_tool'])}</code></td>"
-        f"<td class=\"{'ok' if d['ok'] else 'bad'}\">{'通过' if d['ok'] else '失败'}</td></tr>"
+        f'<td class="{"ok" if d["ok"] else "bad"}">{"通过" if d["ok"] else "失败"}</td></tr>'
         for d in report["tools"]["details"]
     )
 
+    extra = report.get("holdout")
+    panel = ""
+    if extra:
+        panel = "<section><h2>独立目标集 · 200 题</h2><p>合成压力测试，目标文档与开发集隔离。跨章节要求同时找回两个目标。</p><table><tr><th>模式</th><th>Hit@5</th><th>Recall@5</th><th>错字 Hit@5</th><th>跨章节 Hit@5</th></tr>"
+        for name, m in extra["modes"].items():
+            panel += f"<tr><td>{html.escape(name)}</td><td>{m['hit_at_5']}%</td><td>{m['recall_at_5']}%</td><td>{m['by_bucket_hit5']['typo']}%</td><td>{m['by_bucket_hit5']['combined']}%</td></tr>"
+        panel += "</table><p>" + html.escape(extra["quality"]) + "</p></section>"
     return f"""<!doctype html>
 <html lang="zh-CN">
 <head>
@@ -302,32 +341,56 @@ def render_html(report: dict[str, Any]) -> str:
   .bar-val {{ text-align:right; font-variant-numeric:tabular-nums; font-weight:600; color:var(--teal); }}
   .ok {{ color:#0F766E; font-weight:600; }}
   .bad {{ color:#B91C1C; font-weight:600; }}
+  section {{ overflow-x:auto; }}
+  #detail {{ overflow-wrap:anywhere; }}
+  #pick {{ width:100%;padding:8px; }}
+  @media(max-width:600px) {{
+    main {{ padding:0 8px 20px; }}
+    .bar-row {{ grid-template-columns:108px 1fr 50px;font-size:12px;gap:5px; }}
+    table {{ min-width:610px; }}
+  }}
   .note {{ font-size:12px; color:#556B7C; margin-top:10px; }}
 </style>
 </head>
 <body>
 <main>
   <h1>CS408 RAG 离线消融评测报告</h1>
-  <p class="sub">语料规模：{report['corpus_size']} 条（470 道真题 + 100 条复习笔记） ｜ 黄金测试集：{report['eval_queries']} 题 ｜ 工具验证：{report['tools']['passed']}/{report['tools']['total']}（{report['tools']['accuracy']}%）</p>
+  <p class="sub">语料规模：{report["corpus_size"]} 条（470 道真题 + 100 条复习笔记） ｜ 开发集：{report["eval_queries"]} 题 ｜ 工具验证：{report["tools"]["passed"]}/{report["tools"]["total"]}（{report["tools"]["accuracy"]}%）</p>
   <section class="card">
-    <h2>Recall@5 对比</h2>
-    {''.join(bars)}
+    <h2>Hit@5 对比</h2>
+    {"".join(bars)}
   </section>
   <section class="card">
     <h2>四种检索策略详细指标</h2>
     <table>
-      <thead><tr><th>模式</th><th>R@1</th><th>R@3</th><th>R@5</th><th>MRR@5</th><th>平均耗时</th><th>口语改写 R@5</th><th>题干节选 R@5</th><th>考点/题号 R@5</th></tr></thead>
-      <tbody>{''.join(rows)}</tbody>
+      <thead><tr><th>模式</th><th>Hit@1</th><th>Hit@3</th><th>Hit@5</th><th>Recall@5</th><th>MRR@5</th><th>平均耗时</th><th>口语改写 Hit@5</th><th>题干节选 Hit@5</th><th>考点/题号 Hit@5</th></tr></thead>
+      <tbody>{"".join(rows)}</tbody>
     </table>
-    <p class="note">说明：本报告在零外部 API Key 下实测生成。“局部向量余弦”采用 char n-gram TF-IDF + 同义词扩展；设置环境变量后也可切换 OpenAI 兼容 /embeddings 接口做对比。</p>
+    <p class="note">说明：本报告在零外部 API Key 下实测生成。向量与重排配置为 {html.escape(" / ".join(report.get("backend", ["TF-IDF", "规则重排"])))}。</p>
   </section>
   <section class="card">
-    <h2>Tool Calling 确定性验算测试（{report['tools']['passed']}/{report['tools']['total']}）</h2>
+    <h2>Tool Calling 确定性验算测试（{report["tools"]["passed"]}/{report["tools"]["total"]}）</h2>
     <table>
       <thead><tr><th>测试查询</th><th>期望工具</th><th>结果</th></tr></thead>
       <tbody>{tool_rows}</tbody>
     </table>
   </section>
+  {panel}
+  <section><h2>检索轨迹</h2><p>Hit 统计任一命中，Recall 统计期望文档覆盖率。分数仅供同一阶段内比较。</p>
+  <select id="pick" style="max-width:100%"></select><div id="detail"></div></section>
+  <script>
+  const traces={json.dumps(report.get("holdout", report)["modes"], ensure_ascii=True).replace("<", chr(92) + "u003c")};
+  const pick=document.querySelector('#pick'), detail=document.querySelector('#detail');
+  traces.bm25.traces.forEach((t,i)=>pick.add(new Option(t.query,i)));
+  pick.onchange=()=>{{
+    detail.replaceChildren();
+    for(const [mode,m] of Object.entries(traces)){{
+      const t=m.traces[pick.selectedIndex], line=document.createElement('p');
+      line.textContent=mode+' · '+t.hits.map(([id,s])=>(t.expected.includes(id)?'✓ ':'')+id+' ('+s+')').join(' → ');
+      detail.append(line);
+    }}
+  }};pick.onchange();
+  </script>
 </main>
 </body>
 </html>
@@ -336,32 +399,60 @@ def render_html(report: dict[str, Any]) -> str:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="CS408 RAG 消融评测")
-    parser.add_argument("--rebuild-set", action="store_true", help="重新生成 100 题黄金测试集")
+    parser.add_argument(
+        "--rebuild-set", action="store_true", help="重新生成 100 题开发集"
+    )
+    parser.add_argument("--embedding", help="本地 SentenceTransformer 目录")
+    parser.add_argument("--cross", help="本地 CrossEncoder 目录")
+    parser.add_argument("--output", type=Path)
     args = parser.parse_args()
+    out = args.output or (
+        ROOT / "neural-report" if args.embedding or args.cross else REPORT_DIR
+    )
 
     retriever = HybridRetriever.from_corpus(CORPUS_PATH)
     if args.rebuild_set or not EVAL_SET_PATH.exists():
         eval_set = build_eval_set(retriever.docs)
-        EVAL_SET_PATH.write_text(json.dumps(eval_set, ensure_ascii=False, indent=2), encoding="utf-8")
+        EVAL_SET_PATH.write_text(
+            json.dumps(eval_set, ensure_ascii=False, indent=2), encoding="utf-8"
+        )
     else:
         eval_set = json.loads(EVAL_SET_PATH.read_text(encoding="utf-8"))
 
+    from extension import configure, quality
+
+    configure(retriever, args.embedding, args.cross)
     report = run_eval(retriever, eval_set)
-    REPORT_DIR.mkdir(parents=True, exist_ok=True)
-    (REPORT_DIR / "results.json").write_text(
+    holdout = json.loads((ROOT / "data/holdout.json").read_text(encoding="utf8"))
+    if {i for q in eval_set for i in q["expected_ids"]} & {
+        i for q in holdout for i in q["expected_ids"]
+    }:
+        raise ValueError("测试目标与开发集重叠")
+    report["holdout"] = run_eval(retriever, holdout)
+    report["holdout"]["quality"] = quality(retriever, holdout)
+    report["backend"] = [
+        Path(x).name if x else default
+        for x, default in [(args.embedding, "TF-IDF"), (args.cross, "规则重排")]
+    ]
+    out.mkdir(parents=True, exist_ok=True)
+    (out / "results.json").write_text(
         json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8"
     )
-    (REPORT_DIR / "index.html").write_text(render_html(report), encoding="utf-8")
+    (out / "index.html").write_text(render_html(report), encoding="utf-8")
 
-    print(f"Corpus: {report['corpus_size']} docs | Eval set: {report['eval_queries']} queries")
+    print(
+        f"Corpus: {report['corpus_size']} docs | Eval set: {report['eval_queries']} queries"
+    )
     for mode, m in report["modes"].items():
         print(
-            f"{mode:15s}  R@1={m['recall_at_1']:5.1f}%  R@3={m['recall_at_3']:5.1f}%  "
-            f"R@5={m['recall_at_5']:5.1f}%  MRR@5={m['mrr_at_5']:.4f}  avg={m['avg_latency_ms']:.2f}ms  "
-            f"buckets={m['by_bucket_r5']}"
+            f"{mode:15s}  Hit@1={m['hit_at_1']:5.1f}%  Hit@3={m['hit_at_3']:5.1f}%  "
+            f"Hit@5={m['hit_at_5']:5.1f}%  MRR@5={m['mrr_at_5']:.4f}  avg={m['avg_latency_ms']:.2f}ms  "
+            f"buckets={m['by_bucket_hit5']}"
         )
-    print(f"Tools: {report['tools']['passed']}/{report['tools']['total']} ({report['tools']['accuracy']}%)")
-    print("Report:", REPORT_DIR / "index.html")
+    print(
+        f"Tools: {report['tools']['passed']}/{report['tools']['total']} ({report['tools']['accuracy']}%)"
+    )
+    print("Report:", out / "index.html")
 
 
 if __name__ == "__main__":
