@@ -1,4 +1,4 @@
-# CS408 RAG · 可评测的 408 真题 RAG + Tool Calling 助教
+<h1 align="center"><a href="https://oxwwxo.github.io/cs408-rag/"><img src="docs/cover.svg" width="100%" alt="CS408 RAG · 可评测的 408 真题 RAG + Tool Calling 助教"></a></h1>
 
 [![CS408 RAG tests](https://github.com/OXWWXO/cs408-rag/actions/workflows/test.yml/badge.svg)](https://github.com/OXWWXO/cs408-rag/actions/workflows/test.yml)
 [![Eval Report](https://img.shields.io/badge/在线评测报告-300题分组-006B70)](https://oxwwxo.github.io/cs408-rag/)

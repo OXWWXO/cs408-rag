@@ -321,41 +321,73 @@ def render_html(report: dict[str, Any]) -> str:
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="CS408 RAG 离线消融评测报告：{report["corpus_size"]} 条语料、{report["eval_queries"]} 题开发集，对比 BM25、向量、RRF 融合与重排及 Tool Calling 确定性验算结果。">
+<meta property="og:type" content="website">
+<meta property="og:title" content="CS408 RAG 离线消融评测报告">
+<meta property="og:description" content="BM25 / 向量 / Hybrid RRF / Hybrid + Rerank 及 Tool Calling 确定性验算结果。">
+<meta property="og:url" content="https://oxwwxo.github.io/cs408-rag/">
+<meta property="og:image" content="https://raw.githubusercontent.com/OXWWXO/cs408-rag/main/docs/cover.svg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Crect width='36' height='36' rx='8' fill='%23006B70'/%3E%3Cpath d='M10 24l5-8 4 5 7-10' stroke='%23fff' stroke-width='2.6' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" type="image/svg+xml">
 <title>CS408 RAG 消融评测报告</title>
 <style>
-  :root {{ --ink:#152B42; --body:#253849; --teal:#006B70; --soft:#ECF5F5; --line:#D6E2E5; }}
+  :root {{ --bg:#f4f7f7; --card:#ffffff; --ink:#152b42; --body:#253849; --muted:#52697a; --teal:#006b70; --teal-soft:#eaf4f4; --line:#d6e2e5; --track:#eaf1f2; --th:#f2f7f8; --hero:#0f343c; --hero-ink:#eef8f8; --hero-sub:#b9dfdf; --accent:#2dd4bf; --shadow:0 1px 3px rgba(15,52,60,.04),0 10px 26px rgba(15,52,60,.05); }}
+  @media (prefers-color-scheme: dark) {{
+    :root {{ --bg:#0d1419; --card:#141e25; --ink:#e8f1f5; --body:#cbd8df; --muted:#8ea3b0; --teal:#4fd1c5; --teal-soft:#152c30; --line:#25343f; --track:#1e2d36; --th:#18242c; --hero:#0d272d; --hero-ink:#ecf7f7; --hero-sub:#98c7c7; --shadow:0 2px 10px rgba(0,0,0,.28); }}
+  }}
   * {{ box-sizing:border-box; }}
-  body {{ margin:0; font:14px/1.6 -apple-system,BlinkMacSystemFont,"Microsoft YaHei",sans-serif; color:var(--body); background:#F7FAFB; }}
-  main {{ max-width:1000px; margin:28px auto; padding:0 18px 40px; }}
-  h1 {{ margin:0 0 6px; color:var(--ink); font-size:24px; }}
-  .sub {{ color:#4D6375; margin:0 0 20px; }}
-  .card {{ background:#fff; border:1px solid var(--line); border-radius:10px; padding:18px 20px; margin-bottom:16px; }}
-  h2 {{ margin:0 0 12px; font-size:16px; color:var(--teal); }}
+  body {{ margin:0; font:14px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei",sans-serif; color:var(--body); background:var(--bg); font-variant-numeric:tabular-nums; }}
+  main {{ max-width:1040px; margin:0 auto; padding:28px 18px 48px; }}
+  .hero {{ background:linear-gradient(135deg,var(--hero) 0%,#124a52 100%); color:var(--hero-ink); border-radius:18px; padding:32px 30px; margin-bottom:18px; box-shadow:var(--shadow); }}
+  .eyebrow {{ font:700 12px/1 ui-monospace,SFMono-Regular,Consolas,monospace; letter-spacing:.14em; color:var(--accent); margin-bottom:12px; }}
+  h1 {{ margin:0 0 8px; color:var(--hero-ink); font-size:clamp(24px,4vw,34px); line-height:1.2; letter-spacing:-.02em; }}
+  .sub {{ color:var(--hero-sub); margin:0; font-size:14px; }}
+  .kpis {{ display:grid; grid-template-columns:repeat(auto-fit,minmax(165px,1fr)); gap:12px; margin-bottom:18px; }}
+  .kpi {{ background:var(--card); border:1px solid var(--line); border-radius:14px; padding:16px 18px; box-shadow:var(--shadow); }}
+  .kpi span {{ display:block; font-size:12px; color:var(--muted); margin-bottom:4px; }}
+  .kpi strong {{ display:block; font-size:26px; line-height:1.2; color:var(--ink); letter-spacing:-.02em; }}
+  .kpi.hl strong {{ color:var(--teal); }}
+  .card, section {{ background:var(--card); border:1px solid var(--line); border-radius:14px; padding:20px 22px; margin-bottom:16px; box-shadow:var(--shadow); overflow-x:auto; }}
+  h2 {{ margin:0 0 14px; font-size:16px; color:var(--teal); display:flex; align-items:center; gap:8px; }}
   table {{ width:100%; border-collapse:collapse; font-size:13px; }}
-  th, td {{ text-align:left; padding:9px 10px; border-bottom:1px solid #EAF0F2; }}
-  th {{ color:var(--ink); background:#F3F8F9; font-weight:600; }}
-  .bar-row {{ display:grid; grid-template-columns:150px 1fr 64px; gap:10px; align-items:center; margin:9px 0; }}
+  th, td {{ text-align:left; padding:10px 10px; border-bottom:1px solid var(--line); }}
+  th {{ color:var(--ink); background:var(--th); font-weight:600; white-space:nowrap; }}
+  .bar-row {{ display:grid; grid-template-columns:152px 1fr 68px; gap:12px; align-items:center; margin:11px 0; }}
   .bar-label {{ font-weight:600; color:var(--ink); }}
-  .bar-track {{ height:18px; background:#EBF1F3; border-radius:9px; overflow:hidden; }}
-  .bar-fill {{ height:100%; background:linear-gradient(90deg,#0A8C91,#006B70); border-radius:9px; }}
-  .bar-val {{ text-align:right; font-variant-numeric:tabular-nums; font-weight:600; color:var(--teal); }}
-  .ok {{ color:#0F766E; font-weight:600; }}
-  .bad {{ color:#B91C1C; font-weight:600; }}
-  section {{ overflow-x:auto; }}
-  #detail {{ overflow-wrap:anywhere; }}
-  #pick {{ width:100%;padding:8px; }}
+  .bar-track {{ height:14px; background:var(--track); border-radius:999px; overflow:hidden; }}
+  .bar-fill {{ height:100%; background:linear-gradient(90deg,#14b8a6,#006b70); border-radius:999px; }}
+  .bar-val {{ text-align:right; font-weight:700; color:var(--teal); }}
+  .ok {{ color:#0f766e; font-weight:700; }}
+  .bad {{ color:#dc2626; font-weight:700; }}
+  @media (prefers-color-scheme: dark) {{ .ok {{ color:#4fd1c5; }} .bad {{ color:#f87171; }} }}
+  code {{ font:12px ui-monospace,SFMono-Regular,Consolas,monospace; background:var(--teal-soft); color:var(--teal); padding:2px 6px; border-radius:6px; }}
+  #detail {{ overflow-wrap:anywhere; margin-top:12px; padding:12px 14px; background:var(--th); border-radius:10px; font:12.5px/1.7 ui-monospace,SFMono-Regular,Consolas,monospace; }}
+  #detail p {{ margin:4px 0; }}
+  #pick {{ width:100%; max-width:100%; padding:9px 11px; border:1px solid var(--line); border-radius:8px; background:var(--card); color:var(--ink); font:inherit; }}
   @media(max-width:600px) {{
-    main {{ padding:0 8px 20px; }}
-    .bar-row {{ grid-template-columns:108px 1fr 50px;font-size:12px;gap:5px; }}
+    main {{ padding:14px 10px 28px; }}
+    .hero {{ padding:22px 18px; }}
+    .bar-row {{ grid-template-columns:108px 1fr 52px; font-size:12px; gap:6px; }}
     table {{ min-width:610px; }}
   }}
-  .note {{ font-size:12px; color:#556B7C; margin-top:10px; }}
+  @media print {{ body {{ background:#fff; color:#111; }} .hero {{ background:#0f343c !important; }} .card, section, .kpi {{ box-shadow:none; break-inside:avoid; }} }}
+  .note {{ font-size:12px; color:var(--muted); margin:12px 0 0; }}
 </style>
 </head>
 <body>
 <main>
-  <h1>CS408 RAG 离线消融评测报告</h1>
-  <p class="sub">语料规模：{report["corpus_size"]} 条（470 道真题 + 100 条复习笔记） ｜ 开发集：{report["eval_queries"]} 题 ｜ 工具验证：{report["tools"]["passed"]}/{report["tools"]["total"]}（{report["tools"]["accuracy"]}%）</p>
+  <header class="hero">
+    <div class="eyebrow">04 / CS408 RAG · ABLATION REPORT</div>
+    <h1>CS408 RAG 离线消融评测报告</h1>
+    <p class="sub">语料规模：{report["corpus_size"]} 条（470 道真题 + 100 条复习笔记） · 开发集：{report["eval_queries"]} 题 · 后端：{html.escape(" / ".join(report.get("backend", ["TF-IDF", "规则重排"])))}</p>
+  </header>
+  <div class="kpis">
+    <div class="kpi"><span>知识库语料</span><strong>{report["corpus_size"]}</strong></div>
+    <div class="kpi"><span>开发集规模</span><strong>{report["eval_queries"]} 题</strong></div>
+    <div class="kpi hl"><span>混合重排 Hit@5</span><strong>{report["modes"].get("hybrid_rerank", {}).get("hit_at_5", 0):.1f}%</strong></div>
+    <div class="kpi hl"><span>Tool Calling 验算</span><strong>{report["tools"]["passed"]} / {report["tools"]["total"]}</strong></div>
+  </div>
   <section class="card">
     <h2>Hit@5 对比</h2>
     {"".join(bars)}
@@ -377,7 +409,7 @@ def render_html(report: dict[str, Any]) -> str:
   </section>
   {panel}
   <section><h2>检索轨迹</h2><p>Hit 统计任一命中，Recall 统计期望文档覆盖率。分数仅供同一阶段内比较。</p>
-  <select id="pick" style="max-width:100%"></select><div id="detail"></div></section>
+  <select id="pick"></select><div id="detail"></div></section>
   <script>
   const traces={json.dumps(report.get("holdout", report)["modes"], ensure_ascii=True).replace("<", chr(92) + "u003c")};
   const pick=document.querySelector('#pick'), detail=document.querySelector('#detail');
