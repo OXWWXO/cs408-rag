@@ -7,6 +7,17 @@
 
 > 在线查看 [300 题分组评测报告](https://oxwwxo.github.io/cs408-rag/) · 底层流式性能评测（TTFT / TPS / P95 / 并发限流）见 [LLM Bench](https://github.com/OXWWXO/llm-bench) · 交互式实验动画见 [CS408 Lab](https://oxwwxo.github.io/cs408-lab/)。
 
+> 在离线报告的「检索轨迹」中输入题干或目标 ID（如 `exam:2019-17`），勾选排名差异可定位各策略首个命中位置不同的查询。
+
+**[打开检索轨迹 ↗](https://oxwwxo.github.io/cs408-rag/#library)**　·　[浏览全部作品](https://oxwwxo.github.io/)
+
+<details>
+<summary>查看 CS408 RAG 实际界面</summary>
+
+[![CS408 RAG 实机截图](docs/interface.webp)](https://oxwwxo.github.io/cs408-rag/#library)
+
+</details>
+
 ## 追踪一道题如何从召回走到答案
 
 ![CS408 RAG 的 15 秒操作演示](docs/demo.gif)
@@ -97,5 +108,5 @@ tools.py                   确定性模拟器、路由分发与 OpenAI Function 
 assistant.py               RAG + Tool Calling 编排器（离线 grounded / 线上 live）
 eval.py                    消融评测脚本与离线 HTML 报告生成器
 server.py & web/           零依赖本地 Web 演示界面
-tests/test_rag.py          8 项单元与端到端回归测试
+tests/test_rag.py          单元与端到端回归测试
 ```

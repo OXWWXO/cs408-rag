@@ -339,7 +339,7 @@ def render_html(report: dict[str, Any]) -> str:
   * {{ box-sizing:border-box; }}
   body {{ margin:0; font:14px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei",sans-serif; color:var(--body); background:var(--bg); font-variant-numeric:tabular-nums; }}
   main {{ max-width:1040px; margin:0 auto; padding:28px 18px 48px; }}
-  .hero {{ background:radial-gradient(circle at 88% 20%,rgba(45,212,191,.34),transparent 42%),radial-gradient(circle at 12% 95%,rgba(249,115,22,.22),transparent 40%),linear-gradient(135deg,#09242b 0%,#0f4c5c 55%,#1d4ed8 100%); color:var(--hero-ink); border-radius:20px; padding:34px 32px; margin-bottom:18px; box-shadow:var(--shadow); }}
+  .hero {{ background:linear-gradient(100deg,#111c37 50%,#151d3aa6),repeating-linear-gradient(75deg,#91acf3 0 3px,#1c305e 3px 15px,#ffbe79 15px 18px,#4b5192 18px 41px,#091429 41px 49px); color:var(--hero-ink); border-radius:20px; padding:34px 32px; margin-bottom:18px; box-shadow:var(--shadow); }}
   .eyebrow {{ font:800 12px/1 ui-monospace,SFMono-Regular,Consolas,monospace; letter-spacing:.14em; color:#5eead4; margin-bottom:12px; }}
   h1 {{ margin:0 0 8px; color:#fff; font-size:clamp(25px,4vw,36px); line-height:1.18; letter-spacing:-.02em; }}
   .sub {{ color:#d8f3f2; margin:0; font-size:14px; }}
@@ -381,6 +381,15 @@ def render_html(report: dict[str, Any]) -> str:
   }}
   @media print {{ body {{ background:#fff; color:#111; }} .hero {{ background:#0f343c !important; }} .card, section, .kpi {{ box-shadow:none; break-inside:avoid; }} }}
   .note {{ font-size:12px; color:var(--muted); margin:12px 0 0; }}
+
+  .hero,.kpi,section,.card {{border-radius:5px}}
+  .hero a {{display:inline-block;margin-top:16px;color:#ffe2b2;font-weight:bold}}
+  .lookup {{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-bottom:12px}}
+  .lookup input[type=search] {{font:inherit;flex:1;min-width:150px;background:var(--card);color:var(--ink);border:1px solid var(--line);padding:9px}}
+  #detail strong {{font-size:14px;color:var(--ink)}}
+  #detail p {{border-top:1px solid var(--line);padding:10px 0}}
+  #detail b {{color:var(--teal)}}
+  #library {{scroll-margin-top:18px}}
 </style>
 </head>
 <body>
@@ -389,6 +398,7 @@ def render_html(report: dict[str, Any]) -> str:
     <div class="eyebrow">04 / CS408 RAG · ABLATION REPORT</div>
     <h1>CS408 RAG 离线消融评测报告</h1>
     <p class="sub">语料规模：{report["corpus_size"]} 条（470 道真题 + 100 条复习笔记） · 开发集：{report["eval_queries"]} 题 · 后端：{html.escape(" / ".join(report.get("backend", ["TF-IDF", "规则重排"])))}</p>
+    <a href="#library">查找题目与排名变化 ↓</a>
   </header>
   <div class="kpis">
     <div class="kpi"><span>知识库语料</span><strong>{report["corpus_size"]}</strong></div>
@@ -416,20 +426,56 @@ def render_html(report: dict[str, Any]) -> str:
     </table>
   </section>
   {panel}
-  <section><h2>检索轨迹</h2><p>Hit 统计任一命中，Recall 统计期望文档覆盖率。分数仅供同一阶段内比较。</p>
-  <select id="pick"></select><div id="detail"></div></section>
+  <section id="library"><h2>检索轨迹</h2><p>Hit 统计任一命中，Recall 统计期望文档覆盖率。分数仅供同一阶段内比较。</p>
+  <div class="lookup">
+    <input id="find" type="search" placeholder="搜索题干或目标 ID" aria-label="搜索题干或目标 ID">
+    <label><input id="diff" type="checkbox"> 仅看首个命中排名不同的题</label>
+    <output id="total" aria-live="polite"></output>
+  </div>
+  <select id="pick" aria-label="匹配的题目"></select><div id="detail"></div></section>
   <script>
   const traces={json.dumps(report.get("holdout", report)["modes"], ensure_ascii=True).replace("<", chr(92) + "u003c")};
   const pick=document.querySelector('#pick'), detail=document.querySelector('#detail');
-  traces.bm25.traces.forEach((t,i)=>pick.add(new Option(t.query,i)));
-  pick.onchange=()=>{{
+
+  const search = document.querySelector('#find'), diff = document.querySelector('#diff');
+  function rank(trace) {{
+    return trace.hits.findIndex(([id]) => trace.expected.includes(id)) + 1;
+  }}
+  function renderTrace() {{
     detail.replaceChildren();
-    for(const [mode,m] of Object.entries(traces)){{
-      const t=m.traces[pick.selectedIndex], line=document.createElement('p');
-      line.textContent=mode+' · '+t.hits.map(([id,s])=>(t.expected.includes(id)?'✓ ':'')+id+' ('+s+')').join(' → ');
+    if (!pick.value) {{
+      detail.textContent = '没有符合条件的题目，请更换关键词或取消勾选。';
+      return;
+    }}
+    const index = Number(pick.value);
+    const summary = document.createElement('strong');
+    summary.textContent = traces.bm25.traces[index].query + ' · 目标 ' + traces.bm25.traces[index].expected.join('、');
+    detail.append(summary);
+    for (const [mode,m] of Object.entries(traces)) {{
+      const t = m.traces[index], line = document.createElement('p');
+      const pos = rank(t), title = document.createElement('b');
+      title.textContent = mode + ' · ' + (pos ? '首个命中第 ' + pos + ' 名' : '未命中');
+      line.append(title, document.createElement('br'));
+      line.append(t.hits.map(([id,s]) => (t.expected.includes(id) ? '✓ ' : '') + id + ' (' + s + ')').join(' → '));
       detail.append(line);
     }}
-  }};pick.onchange();
+  }}
+  function filterTraces() {{
+    const q = search.value.trim().toLowerCase();
+    const previous = pick.value;
+    pick.replaceChildren();
+    traces.bm25.traces.forEach((t,i) => {{
+      if (![t.query, ...t.expected].some(x => x.toLowerCase().includes(q))) return;
+      if (diff.checked && Object.values(traces).every(m => rank(m.traces[i]) === rank(t))) return;
+      pick.add(new Option(t.query, i, false, String(i) === previous));
+    }});
+    pick.disabled = !pick.length;
+    document.querySelector('#total').textContent = pick.length + ' 题';
+    renderTrace();
+  }}
+  search.oninput = diff.onchange = filterTraces;
+  pick.onchange = renderTrace;
+  filterTraces();
   </script>
 </main>
 </body>
